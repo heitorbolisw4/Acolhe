@@ -39,7 +39,7 @@ public class PsicologoTests
     [Fact]
     public void Criar_NomeValido_NasceAtivoComId()
     {
-        var psicologo = Psicologo.Criar("Marisa Neme", "XX/XXXXX");
+        var psicologo = Psicologo.Criar("Marisa Neme", "06/98765");
     
         Assert.NotEqual(string.Empty, psicologo.Id);
     
