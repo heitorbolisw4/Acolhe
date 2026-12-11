@@ -1,0 +1,20 @@
+
+using api.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace api.Data.Config;
+
+
+
+public class PagamentoConfiguration : IEntityTypeConfiguration<Pagamento>
+{
+    public void Configure(EntityTypeBuilder<Pagamento> builder)
+    {
+        builder.HasOne( c => c.Consulta).WithOne(p => p.Pagamento).HasForeignKey<Pagamento>(p => p.ConsultaId);
+
+
+
+    }
+
+}

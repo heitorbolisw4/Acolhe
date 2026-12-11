@@ -22,6 +22,9 @@ public class Consulta
     public StatusConsulta Status { get; private set; } = StatusConsulta.Pendente;
     public string? Obs { get; private set; }
     public int PsicologoId { get; private set; }
+    public Psicologo? Psicologo { get; set; }
+    public Pagamento? Pagamento { get; set; }
+    public Paciente? Paciente { get; set; }
     public int PacienteId { get; private set; }
 
 
@@ -78,7 +81,7 @@ public class Consulta
 
     private static void ValidId(int psicologoId, int pacienteId)
     {
-        if( psicologoId <= 0)
+        if( psicologoId<= 0)
             throw new DomainException("Deve informar um psicologo válido");
         if( pacienteId <= 0)
             throw new DomainException("Deve informar um paciente válido");
