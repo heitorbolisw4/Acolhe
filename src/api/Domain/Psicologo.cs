@@ -6,25 +6,26 @@ namespace api.Domain;
 
 public partial class Psicologo
 {
-    private Psicologo(string nome, string crp)
+    private Psicologo(string nome, string crp, int userId)
     {
         Nome = nome;
         Crp = crp;
+        UserId = userId;
 
     }
 
     public int Id { get; private set; }
     public string Nome { get; private set; }
     public string Crp { get; private set; }
-    public int UserId { get; set; } 
-    public IdentityUser<int> User { get; set; } = null!;
+    public int UserId { get; private set; } 
+    public IdentityUser<int> User { get; private set; } = null!;
     public ICollection<Consulta>? Consultas { get; set; }
 
-    public static Psicologo Criar(string nome, string crp)
+    public static Psicologo Criar(string nome, string crp, int userId)
     {
         var nomeNormalizado = ValidNome(nome);
         var crpNormalizado = ValidCrp(crp);
-        return new Psicologo(nomeNormalizado, crpNormalizado);
+        return new Psicologo(nomeNormalizado, crpNormalizado, userId);
     }
     private static string ValidNome(string nome)
     {
