@@ -12,6 +12,9 @@ public class ConsultaConfiguration : IEntityTypeConfiguration<Consulta>
     public void Configure(EntityTypeBuilder<Consulta> builder)
     {
         builder.Property(c => c.Status).HasConversion<string>();
-        builder.HasOne(c => c.Paciente).WithMany(p => p.Consultas).HasForeignKey(c => c.PacienteId);
+        
+
+
+        builder.HasOne(c => c.Psicologo).WithMany().OnDelete(DeleteBehavior.Restrict);
     }
 }

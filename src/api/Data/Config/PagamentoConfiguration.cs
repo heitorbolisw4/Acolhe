@@ -12,6 +12,9 @@ public class PagamentoConfiguration : IEntityTypeConfiguration<Pagamento>
     public void Configure(EntityTypeBuilder<Pagamento> builder)
     {
         builder.HasOne( c => c.Consulta).WithOne(p => p.Pagamento).HasForeignKey<Pagamento>(p => p.ConsultaId);
+
+
+
     }
 
 }

@@ -81,7 +81,7 @@ public class Consulta
 
     private static void ValidId(int psicologoId, int pacienteId)
     {
-        if( psicologoId <= 0)
+        if( psicologoId<= 0)
             throw new DomainException("Deve informar um psicologo válido");
         if( pacienteId <= 0)
             throw new DomainException("Deve informar um paciente válido");

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace api.Domain;
 
-public partial class Psicologo : IdentityUser
+public partial class Psicologo
 {
     private Psicologo(string nome, string crp)
     {
@@ -13,9 +13,11 @@ public partial class Psicologo : IdentityUser
 
     }
 
-
+    public int Id { get; private set; }
     public string Nome { get; private set; }
     public string Crp { get; private set; }
+    public int UserId { get; set; } 
+    public IdentityUser<int> User { get; set; } = null!;
     public ICollection<Consulta>? Consultas { get; set; }
 
     public static Psicologo Criar(string nome, string crp)
