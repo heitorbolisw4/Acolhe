@@ -22,6 +22,9 @@ public class Consulta
     public StatusConsulta Status { get; private set; } = StatusConsulta.Pendente;
     public string? Obs { get; private set; }
     public int PsicologoId { get; private set; }
+    public Psicologo? Psicologo { get; set; }
+    public Pagamento? Pagamento { get; set; }
+    public Paciente? Paciente { get; set; }
     public int PacienteId { get; private set; }
 
 

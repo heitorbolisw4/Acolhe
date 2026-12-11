@@ -12,7 +12,9 @@ public class Pagamento
 
 
     public int Id { get; private set; }
+    
     public int ConsultaId { get; private set; }
+    public Consulta? Consulta { get; set; }
     public DateTime PagoEm { get; private set; }
 
 

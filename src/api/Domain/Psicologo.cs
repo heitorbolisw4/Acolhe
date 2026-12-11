@@ -16,6 +16,7 @@ public partial class Psicologo : IdentityUser
 
     public string Nome { get; private set; }
     public string Crp { get; private set; }
+    public ICollection<Consulta>? Consultas { get; set; }
 
     public static Psicologo Criar(string nome, string crp)
     {

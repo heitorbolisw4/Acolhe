@@ -18,6 +18,7 @@ public partial class Paciente
     public int Id { get; private set; }
     public string Nome { get; private set; }
     public string Telefone { get; private set; } 
+    public List<Consulta>? Consultas { get; set; }
     public string? Observacoes { get; private set; }
 
     public static Paciente Criar(string nome, string telefone, string? obs)
