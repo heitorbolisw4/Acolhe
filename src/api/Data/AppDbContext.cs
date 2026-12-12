@@ -9,7 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 {
 
 
-    DbSet< Psicologo> Psicologos => Set <Psicologo>();
+    public DbSet< Psicologo> Psicologos => Set <Psicologo>();
     DbSet<Consulta> Consultas => Set<Consulta>();
     DbSet<Pagamento> Pagamentos => Set<Pagamento>();
     DbSet<Paciente> Pacientes => Set<Paciente>();
