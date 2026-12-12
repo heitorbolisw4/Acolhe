@@ -14,7 +14,7 @@ public static class AuthEndpoints
         return app;
     }
 
-    public static async Task<IResult> Register(RegisterRequest request, AppDbContext db, UserManager<IdentityUser<int>> userManager)
+    public static async Task<IResult> Register(UserRegisterRequest request, AppDbContext db, UserManager<IdentityUser<int>> userManager)
     {
         await using var tx = await db.Database.BeginTransactionAsync();
         var user = new IdentityUser<int>
