@@ -1,4 +1,5 @@
 using api.Data;
+using api.Endpoints;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,4 +16,5 @@ var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
 app.MapIdentityApi<IdentityUser<int>>();
+app.MapAuthEndpoints();
 app.Run();
