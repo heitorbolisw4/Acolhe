@@ -14,10 +14,27 @@ var conn = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddDbContext<AppDbContext>( o => o.UseNpgsql( conn ) );
 builder.Services.AddIdentityApiEndpoints<IdentityUser<int>>().AddEntityFrameworkStores<AppDbContext>();
 
+
+builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "Acolhe API", Version = "v1", Description = "Backend para agenda de Psicologia" });
+
+    options.AddSecurityDefinition("bearer", new OpenApiSecurityScheme
+    {
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        Description = "Cole o token aqui."
+        
+
+    });
+
+    options.AddSecurityRequirement( document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("bearer", document)] = []
+    });
 });
 
 
@@ -33,10 +50,14 @@ if (app.Environment.IsDevelopment())
 
 app.UseSwagger();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapGet("/", () => "Hello World!");
 
 
 
 app.MapIdentityApi<IdentityUser<int>>();
 app.MapAuthEndpoints();
+app.MapPacienteEndpoints();
 app.Run();
