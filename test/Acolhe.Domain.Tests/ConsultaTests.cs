@@ -7,8 +7,8 @@ namespace Acolhe.Domain.Tests;
 
 public class ConsultaTests
 {
-    public DateTime hora = DateTime.Now;
-
+    public DateTime hora = new(2026, 12, 14, 10, 0, 0);
+    public TimeSpan duracao = new(0, 1, 0); 
 
 
 
@@ -19,17 +19,16 @@ public class ConsultaTests
     public void Criar_ComInicioNoPassado_LancaException()
     {
         var inicio = hora.AddDays(-3);
-        var fim = inicio.AddMinutes(60);
-        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, fim, " ", 1, 2));
+
+        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, null, 1, 2, duracao));
 
     }
 
     [Fact]
-    public void Criar_InicioMaiorQueFim_LancaException()
+    public void Criar_DuracaoIgualaZero_LancaException()
     {
         var inicio = hora.AddDays(3);
-        var fim = inicio.AddMinutes(-60);
-        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, fim, null, 1, 2));
+        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, null, 1, 2, new TimeSpan(0, 0, 0)));
 
     }
 
@@ -38,8 +37,7 @@ public class ConsultaTests
     public void Criar_PsicologoIdInvalido_LancaException()
     {
         var inicio = hora.AddDays(2);
-        var fim = inicio.AddMinutes(60);
-        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, fim, " ", 0, 2));
+        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, null, -1, 2, duracao));
     }
 
     // Paciente
@@ -47,17 +45,29 @@ public class ConsultaTests
     public void Criar_PacienteIdInvalido_LancaException()
     {
         var inicio = hora.AddDays(2);
-        var fim = inicio.AddMinutes(60);
-        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, fim, " ", 2, -2));
+        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, null, 1, -2, duracao));
     
 
+    }
+
+    [Fact]
+    public void Criar_InicioEDuracaoValida_NasceComFimCalculado()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 1, 2, duracao);
+
+        var esperado = hora.AddHours(3) + duracao;
+        Assert.Equal(esperado, consulta.Fim);    
     }
     
     [Fact]
     public void SobrepoeCom_HorarioParcial_RetornaTrue()
     {
-        var a = Consulta.Criar(hora.AddHours(3), hora.AddHours(4), " ", 2, 3);
-        var b = Consulta.Criar(hora.AddHours(3).AddMinutes(30), hora.AddHours(5), " ", 2, 4);
+        
+        var duracao = TimeSpan.FromHours(1);
+
+        var a = Consulta.Criar(hora.AddHours(3), null, 1, 2, duracao);
+        
+        var b = Consulta.Criar(hora.AddHours(3).AddMinutes(30), null, 1, 2, duracao);
         Assert.True(a.SeSobrepoe(b));
 
     }
@@ -65,8 +75,8 @@ public class ConsultaTests
     [Fact]
     public void SobrepoeCom_HorariosEncostados_RetornaFalse()
     {
-        var a = Consulta.Criar(hora.AddHours(3), hora.AddHours(4), " ", 2, 3);
-        var b = Consulta.Criar(hora.AddHours(4), hora.AddHours(5), " ", 2, 4);
+        var a = Consulta.Criar(hora.AddHours(3), null, 1, 2, duracao);
+        var b = Consulta.Criar(hora.AddHours(4), null, 1, 2, duracao);
         Assert.False(a.SeSobrepoe(b));
 
     }
@@ -77,7 +87,7 @@ public class ConsultaTests
     [Fact]
     public void Cancelar_StatusConsultaRealizado_LancaException()
     {
-        var consulta = Consulta.Criar(hora.AddHours(3), hora.AddHours(4), " ", 2, 3);
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
         consulta.Confirmar();
         consulta.Finalizar();
         
@@ -86,7 +96,7 @@ public class ConsultaTests
     [Fact]
     public void Cancelar_JaCancelado_LancaException()
     {
-        var consulta = Consulta.Criar(hora.AddHours(3), hora.AddHours(4), " ", 2, 3);
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
         consulta.Cancelar();
         
         
