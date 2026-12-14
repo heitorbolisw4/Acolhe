@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using api.Data;
 using api.Domain;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace api.Endpoints;
@@ -12,7 +13,7 @@ public static class ConsultaEndpoints
     public static IEndpointRouteBuilder MapConsultaEndpoints( this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/consultas");
-        group.MapPost("/criar", Criar).RequireAuthorization();
+        group.MapPost("/criar", Criar).RequireAuthorization( p => p.AddAuthenticationSchemes(IdentityConstants.BearerScheme).RequireAuthenticatedUser());
         return app;
     }
 
@@ -24,12 +25,12 @@ public static class ConsultaEndpoints
         if( currentUser is null )
             return Results.BadRequest("Não deu para processar sua requisição");
 
-        var psicoId = await db.Psicologos.FirstOrDefaultAsync( p => p.Id == currentUser);
+        var psicoId = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
         if(psicoId is null)
             return Results.BadRequest("Psicologo não Localizado");
 
         var consulta = Consulta.Criar(request.Inicio, request.Obs, psicoId.Id, request.PacienteId, request.Duracao);
-        // eu salvo e retorno
+
         db.Add(consulta);
         await db.SaveChangesAsync();
         return Results.Created($"/consultas/{consulta.Id}", consulta.Id);

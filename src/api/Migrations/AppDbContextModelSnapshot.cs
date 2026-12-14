@@ -229,6 +229,9 @@ namespace api.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<TimeSpan>("DuracaoMin")
+                        .HasColumnType("interval");
+
                     b.Property<DateTime>("Fim")
                         .HasColumnType("timestamp with time zone");
 
