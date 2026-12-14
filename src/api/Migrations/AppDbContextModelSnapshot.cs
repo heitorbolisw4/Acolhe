@@ -276,11 +276,16 @@ namespace api.Migrations
                     b.Property<string>("Observacoes")
                         .HasColumnType("text");
 
+                    b.Property<int>("PsicologoId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Telefone")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PsicologoId", "Nome");
 
                     b.ToTable("Pacientes");
                 });
@@ -404,6 +409,17 @@ namespace api.Migrations
                         .IsRequired();
 
                     b.Navigation("Paciente");
+
+                    b.Navigation("Psicologo");
+                });
+
+            modelBuilder.Entity("api.Domain.Paciente", b =>
+                {
+                    b.HasOne("api.Domain.Psicologo", "Psicologo")
+                        .WithMany()
+                        .HasForeignKey("PsicologoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Psicologo");
                 });

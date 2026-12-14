@@ -7,11 +7,12 @@ public partial class Paciente
 {
     public const int NomeMaxLength = 50;
     public const int ObservacoesMaxLength = 500;
-    private Paciente(string nome, string telefone, string? observacoes)
+    private Paciente(string nome, string telefone, string? observacoes, int psicologoId)
     {
         Nome = nome;
         Telefone = telefone;
         Observacoes = observacoes;
+        PsicologoId = psicologoId;
     }
 
 
@@ -21,12 +22,18 @@ public partial class Paciente
     public List<Consulta>? Consultas { get; set; }
     public string? Observacoes { get; private set; }
 
-    public static Paciente Criar(string nome, string telefone, string? obs)
+    // dono do paciente: cada psicologo só enxerga os proprios pacientes (RF03)
+    public int PsicologoId { get; private set; }
+    public Psicologo? Psicologo { get; private set; }
+
+    public static Paciente Criar(string nome, string telefone, string? obs, int psicologoId)
     {
         var nomeNormalizado = ValidNome(nome);
         var telefoneNormalizado = NormalizeTelefone(telefone);
         var obsNormalizada = ValidObservacoes(obs);
-        return new Paciente(nomeNormalizado, telefoneNormalizado, obsNormalizada);
+        if( psicologoId <= 0 )
+            throw new DomainException("Deve informar um psicologo válido");
+        return new Paciente(nomeNormalizado, telefoneNormalizado, obsNormalizada, psicologoId);
     }
 
     private static string ValidNome(string nome)

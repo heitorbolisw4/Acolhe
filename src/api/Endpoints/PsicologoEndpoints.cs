@@ -15,6 +15,8 @@ public record ConsultaResponse(
     int PacienteId,
     string? PacienteNome);
 
+public record PacienteResumoResponse(int Id, string Nome, string Telefone);
+
 public static class PsicologoEndpoints
 {
     public static IEndpointRouteBuilder MapPsicologoEndpoints(this IEndpointRouteBuilder app)
@@ -22,6 +24,7 @@ public static class PsicologoEndpoints
         var group = app.MapGroup("/psicologo").RequireAuthorization( p => p.AddAuthenticationSchemes(IdentityConstants.BearerScheme).RequireAuthenticatedUser());
 
         group.MapGet("/consultas", ListarConsultas);
+        group.MapGet("/pacientes", ListarPacientes);
         return app;
     }
 
@@ -64,6 +67,39 @@ public static class PsicologoEndpoints
         return Results.Ok(consultas);
     }
 
+    // GET /psicologo/pacientes?nome=ana
+    private static async Task<IResult> ListarPacientes(AppDbContext db, ClaimsPrincipal user, string? nome)
+    {
+        var currentUser = GetCurrentUser(user);
+        if( currentUser is null )
+            return Results.BadRequest("Não deu para processar sua requisição");
+
+        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
+        if( psicologo is null )
+            return Results.BadRequest("Psicologo não Localizado");
+
+        // só os pacientes do psicologo logado
+        var query = db.Set<Paciente>().AsNoTracking().Where( p => p.PsicologoId == psicologo.Id);
+
+        // busca por parte do nome, sem diferenciar maiúsculas (RF05)
+        if( !string.IsNullOrWhiteSpace(nome) )
+        {
+            var termo = $"%{EscapeLike(nome.Trim())}%";
+            query = query.Where( p => EF.Functions.ILike(p.Nome, termo, "\\"));
+        }
+
+        // Observacoes ficam de fora da listagem: é dado sensível, vai só no perfil do paciente
+        var pacientes = await query
+            .OrderBy( p => p.Nome)
+            .Select( p => new PacienteResumoResponse(p.Id, p.Nome, p.Telefone))
+            .ToListAsync();
+
+        return Results.Ok(pacientes);
+    }
+
+    // impede que % e _ digitados pelo usuário virem curinga no ILIKE
+    private static string EscapeLike(string valor)
+        => valor.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
     // helper pra identificar o usuario atual
     private static int? GetCurrentUser(ClaimsPrincipal user)

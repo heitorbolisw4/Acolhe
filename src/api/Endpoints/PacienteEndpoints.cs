@@ -2,6 +2,7 @@ using System.Security.Claims;
 using api.Data;
 using api.Domain;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace api.Endpoints;
 
@@ -32,7 +33,11 @@ public static class PacienteEndpoints
         {
             return Results.BadRequest("Nome e Telefone deve ser preenchido");
         }
-        var paciente = Paciente.Criar(request.Nome, request.Telefone, request.Obs);
+        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
+        if( psicologo is null )
+            return Results.BadRequest("Psicologo não Localizado");
+
+        var paciente = Paciente.Criar(request.Nome, request.Telefone, request.Obs, psicologo.Id);
         db.Add(paciente);
         await db.SaveChangesAsync();
         return Results.Created($"{paciente.Id}", paciente.Id);
