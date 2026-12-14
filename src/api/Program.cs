@@ -61,4 +61,5 @@ app.MapGet("/", () => "Hello World!");
 app.MapAuthEndpoints();
 app.MapConsultaEndpoints();
 app.MapPacienteEndpoints();
+app.MapPsicologoEndpoints();
 app.Run();
