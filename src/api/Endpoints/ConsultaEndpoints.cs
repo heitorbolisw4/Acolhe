@@ -29,6 +29,12 @@ public static class ConsultaEndpoints
         if(psicoId is null)
             return Results.BadRequest("Psicologo não Localizado");
 
+        // só aceita paciente do proprio psicologo (RF03); mesma resposta para paciente inexistente
+        // e de outro psicologo, pra não revelar que o id existe
+        var pacienteEhDoPsicologo = await db.Set<Paciente>().AnyAsync( p => p.Id == request.PacienteId && p.PsicologoId == psicoId.Id);
+        if( !pacienteEhDoPsicologo )
+            return Results.BadRequest("Paciente não Localizado");
+
         var consulta = Consulta.Criar(request.Inicio, request.Obs, psicoId.Id, request.PacienteId, request.Duracao);
 
         db.Add(consulta);
