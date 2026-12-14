@@ -7,8 +7,9 @@ namespace Acolhe.Domain.Tests;
 
 public class ConsultaTests
 {
-    public DateTime hora = new(2026, 12, 14, 10, 0, 0);
-    public TimeSpan duracao = new(0, 1, 0); 
+    // Relativo a "agora": uma data fixa expira e quebra os testes (Consulta rejeita início no passado)
+    private readonly DateTime hora = DateTime.Now.Date.AddDays(1).AddHours(10);
+    private readonly TimeSpan duracao = TimeSpan.FromHours(1);
 
 
 
@@ -62,10 +63,7 @@ public class ConsultaTests
     [Fact]
     public void SobrepoeCom_HorarioParcial_RetornaTrue()
     {
-        
-        var duracao = TimeSpan.FromHours(1);
-
-        var a = Consulta.Criar(hora.AddHours(3), null, 1, 2, duracao);
+        var a =Consulta.Criar(hora.AddHours(3), null, 1, 2, duracao);
         
         var b = Consulta.Criar(hora.AddHours(3).AddMinutes(30), null, 1, 2, duracao);
         Assert.True(a.SeSobrepoe(b));
