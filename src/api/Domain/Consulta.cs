@@ -21,6 +21,7 @@ public class Consulta
     public DateTime Fim { get; private set; }
     public StatusConsulta Status { get; private set; } = StatusConsulta.Pendente;
     public string? Obs { get; private set; }
+    public TimeSpan DuracaoMin {get; private set;}
     public int PsicologoId { get; private set; }
     public Psicologo? Psicologo { get; set; }
     public Pagamento? Pagamento { get; set; }
@@ -29,12 +30,12 @@ public class Consulta
 
 
 
-    public static Consulta Criar(DateTime inicio, DateTime fim, string? obs, int psicologoId, int pacienteId)
+    public static Consulta Criar(DateTime inicio, string? obs, int psicologoId, int pacienteId, TimeSpan duracao)
     {
-        ValidData(inicio, fim);
+        var fimcalculado = ValidData(inicio, duracao);
         var obsNormalizada = ValidObservacoes(obs);
         ValidId(psicologoId, pacienteId);
-        return new Consulta(inicio, fim, obs, psicologoId, pacienteId);
+        return new Consulta(inicio, fimcalculado, obsNormalizada, psicologoId, pacienteId);
 
     }
 
@@ -62,12 +63,18 @@ public class Consulta
     }
 
 
-    private static void ValidData(DateTime inicio, DateTime fim)
+    private static DateTime ValidData(DateTime inicio, TimeSpan duracao)
     {
         // data não pode ser no passado e inicio não pode ser maior que fim
-        
-        if( inicio <= DateTime.Now || inicio >= fim )
+        var duracaoZero = new TimeSpan(0, 0, 0);
+        if( inicio <= DateTime.Now || duracao == duracaoZero)
             throw new DomainException("A consulta deve ter um horario valido");
+
+        
+
+        return inicio.Add(duracao);
+
+        
     }
 
     private static string? ValidObservacoes(string? observacoes)

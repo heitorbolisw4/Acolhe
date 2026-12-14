@@ -59,5 +59,6 @@ app.MapGet("/", () => "Hello World!");
 
 //app.MapIdentityApi<IdentityUser<int>>();
 app.MapAuthEndpoints();
+app.MapConsultaEndpoints();
 app.MapPacienteEndpoints();
 app.Run();
