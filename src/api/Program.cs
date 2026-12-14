@@ -63,3 +63,6 @@ app.MapConsultaEndpoints();
 app.MapPacienteEndpoints();
 app.MapPsicologoEndpoints();
 app.Run();
+
+// expõe o Program para o WebApplicationFactory dos testes de integração
+public partial class Program { }
