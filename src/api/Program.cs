@@ -1,5 +1,6 @@
 using api.Data;
 using api.Endpoints;
+using api.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,9 @@ var conn = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddDbContext<AppDbContext>( o => o.UseNpgsql( conn ) );
 builder.Services.AddIdentityApiEndpoints<IdentityUser<int>>().AddEntityFrameworkStores<AppDbContext>();
 
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 
 builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
@@ -40,6 +44,9 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// DomainException → 400 (DomainExceptionHandler); demais exceções → 500 ProblemDetails + log
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -61,4 +68,5 @@ app.MapGet("/", () => "Hello World!");
 app.MapAuthEndpoints();
 app.MapConsultaEndpoints();
 app.MapPacienteEndpoints();
+app.MapPsicologoEndpoints();
 app.Run();
