@@ -54,21 +54,6 @@ namespace api.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Pacientes",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Nome = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    Telefone = table.Column<string>(type: "text", nullable: false),
-                    Observacoes = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Pacientes", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "AspNetRoleClaims",
                 columns: table => new
                 {
@@ -196,6 +181,28 @@ namespace api.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Pacientes",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Nome = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Telefone = table.Column<string>(type: "text", nullable: false),
+                    Observacoes = table.Column<string>(type: "text", nullable: true),
+                    PsicologoId = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Pacientes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Pacientes_Psicologos_PsicologoId",
+                        column: x => x.PsicologoId,
+                        principalTable: "Psicologos",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Consultas",
                 columns: table => new
                 {
@@ -205,6 +212,7 @@ namespace api.Migrations
                     Fim = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Status = table.Column<string>(type: "text", nullable: false),
                     Obs = table.Column<string>(type: "text", nullable: true),
+                    DuracaoMin = table.Column<TimeSpan>(type: "interval", nullable: false),
                     PsicologoId = table.Column<int>(type: "integer", nullable: false),
                     PacienteId = table.Column<int>(type: "integer", nullable: false)
                 },
@@ -291,6 +299,11 @@ namespace api.Migrations
                 name: "IX_Consultas_PsicologoId",
                 table: "Consultas",
                 column: "PsicologoId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Pacientes_PsicologoId_Nome",
+                table: "Pacientes",
+                columns: new[] { "PsicologoId", "Nome" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Pagamentos_ConsultaId",

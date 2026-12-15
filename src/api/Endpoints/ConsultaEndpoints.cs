@@ -12,8 +12,9 @@ public static class ConsultaEndpoints
 {
     public static IEndpointRouteBuilder MapConsultaEndpoints( this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/consultas");
-        group.MapPost("/criar", Criar).RequireAuthorization( p => p.AddAuthenticationSchemes(IdentityConstants.BearerScheme).RequireAuthenticatedUser());
+        var group = app.MapGroup("/consultas").RequireAuthorization( p => p.AddAuthenticationSchemes(IdentityConstants.BearerScheme).RequireAuthenticatedUser());
+        group.MapPost("/criar", Criar);
+        group.MapPost("/cancelar/{consultaId:int}", Cancelar);
         return app;
     }
 
@@ -35,14 +36,44 @@ public static class ConsultaEndpoints
         if( !pacienteEhDoPsicologo )
             return Results.BadRequest("Paciente não Localizado");
 
+
+
         var consulta = Consulta.Criar(request.Inicio, request.Obs, psicoId.Id, request.PacienteId, request.Duracao);
 
+        var conflita = db.Set<Consulta>().Any( c => c.Inicio < consulta.Fim && c.Fim > consulta.Inicio);
+        if(conflita)
+            return Results.Conflict("Este horário nao esta disponivel");
+        
         db.Add(consulta);
         await db.SaveChangesAsync();
         return Results.Created($"/consultas/{consulta.Id}", consulta.Id);
 
     }
 
+
+    // cancelar uma consulta
+    private static async Task<IResult> Cancelar(AppDbContext db, ClaimsPrincipal user, int consultaId)
+    {
+        var currentUser = GetCurrentUser(user);
+        if( currentUser is null )
+            return Results.BadRequest("Não deu para processar sua requisição");
+
+        var psicoId = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
+        if(psicoId is null)
+            return Results.BadRequest("Psicologo não Localizado");
+
+
+        var consulta = db.Set<Consulta>().FirstOrDefault( c => c.Id == consultaId );
+        if( consulta is null)
+        {
+            return Results.NotFound("Consulta não localizada");
+        }
+
+        consulta.Cancelar();
+        await db.SaveChangesAsync();
+        return Results.NoContent();
+
+    }
 
 
     // helper pra identificar o usuario atual
