@@ -40,7 +40,8 @@ public static class ConsultaEndpoints
 
         var consulta = Consulta.Criar(request.Inicio, request.Obs, psicoId.Id, request.PacienteId, request.Duracao);
 
-        var conflita = db.Set<Consulta>().Any( c => c.Inicio < consulta.Fim && c.Fim > consulta.Inicio);
+        // conflito de horário é só com a agenda do proprio psicologo
+        var conflita = await db.Set<Consulta>().AnyAsync( c => c.PsicologoId == psicoId.Id && c.Inicio < consulta.Fim && c.Fim > consulta.Inicio);
         if(conflita)
             return Results.Conflict("Este horário nao esta disponivel");
         
