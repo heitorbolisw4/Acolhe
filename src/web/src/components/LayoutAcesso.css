@@ -1,4 +1,4 @@
-.login {
+.acesso {
   display: grid;
   grid-template-columns: minmax(380px, 43%) 1fr;
   min-height: 100vh;
@@ -16,7 +16,7 @@
 }
 
 /* Painel da marca */
-.login-marca {
+.acesso-marca {
   position: relative;
   overflow: hidden;
   display: flex;
@@ -27,7 +27,7 @@
 }
 
 /* Círculos concêntricos do fundo */
-.login-marca::before {
+.acesso-marca::before {
   content: '';
   position: absolute;
   left: 160px;
@@ -43,19 +43,19 @@
   pointer-events: none;
 }
 
-.login-marca > * {
+.acesso-marca > * {
   position: relative;
 }
 
-.login-chamada {
+.acesso-chamada {
   margin-top: auto;
 }
 
-.login-chamada .sobretitulo {
+.acesso-chamada .sobretitulo {
   color: var(--azul-300);
 }
 
-.login-chamada h1 {
+.acesso-chamada h1 {
   margin: 1.25rem 0 1rem;
   font-size: clamp(2.75rem, 4.4vw, 4rem);
   font-weight: 600;
@@ -63,14 +63,14 @@
   letter-spacing: -0.04em;
 }
 
-.login-subtitulo {
+.acesso-subtitulo {
   max-width: 24rem;
   margin: 0;
   font-size: 1.05rem;
   color: var(--azul-100);
 }
 
-.login-exemplo {
+.acesso-exemplo {
   max-width: 22rem;
   margin-top: 10rem;
   margin-bottom: auto;
@@ -79,12 +79,12 @@
   background: var(--azul-800);
 }
 
-.login-exemplo .sobretitulo {
+.acesso-exemplo .sobretitulo {
   font-size: 0.66rem;
   color: var(--azul-100);
 }
 
-.login-exemplo-linha {
+.acesso-exemplo-linha {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -102,19 +102,19 @@
   font-weight: 500;
 }
 
-.login-rodape {
+.acesso-rodape {
   font-size: 0.66rem;
   color: var(--azul-100);
 }
 
 /* Formulário */
-.login-area {
+.acesso-area {
   display: grid;
   place-items: center;
   padding: 2rem;
 }
 
-.login-cartao {
+.acesso-cartao {
   width: 100%;
   max-width: 474px;
   padding: 2.25rem 2rem 2.5rem;
@@ -124,11 +124,11 @@
   box-shadow: 0 12px 32px -18px rgb(34 58 94 / 0.25);
 }
 
-.login-cartao > .sobretitulo {
+.acesso-cartao > .sobretitulo {
   color: var(--azul-800);
 }
 
-.login-cartao h2 {
+.acesso-cartao h2 {
   margin: 0.3rem 0 0.4rem;
   font-size: 1.9rem;
   font-weight: 600;
@@ -136,7 +136,7 @@
   color: var(--azul-800);
 }
 
-.login-descricao {
+.acesso-descricao {
   margin: 0 0 1.75rem;
   font-size: 0.9rem;
 }
@@ -224,7 +224,7 @@
   cursor: progress;
 }
 
-.login-cadastro {
+.acesso-rodape-form {
   margin: 1.25rem 0 0;
   padding-top: 1.25rem;
   border-top: 1px solid var(--borda);
@@ -232,7 +232,7 @@
   font-size: 0.85rem;
 }
 
-.login-cadastro a {
+.acesso-rodape-form a {
   margin-left: 0.25rem;
   font-weight: 600;
   color: var(--azul-800);
@@ -240,11 +240,27 @@
 }
 
 @media (max-width: 860px) {
-  .login {
+  .acesso {
     grid-template-columns: 1fr;
   }
 
-  .login-marca {
+  .acesso-marca {
     display: none;
   }
+}
+
+/* Erro de um campo específico */
+.campo-invalido input {
+  border-color: #c2475a;
+  background: #fbecee;
+}
+
+.campo-erro {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: #b3394a;
 }
