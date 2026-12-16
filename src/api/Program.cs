@@ -19,7 +19,7 @@ builder.Services.AddCors( o =>
    o.AddPolicy(name: origens, 
    policy =>
    {
-       policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod();
+       policy.WithOrigins("http://localhost:5193").AllowAnyHeader().AllowAnyMethod();
    });
 });
 
