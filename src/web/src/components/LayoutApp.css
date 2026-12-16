@@ -1,0 +1,81 @@
+.app {
+  display: grid;
+  grid-template-columns: 224px 1fr;
+  min-height: 100vh;
+}
+
+.app-menu {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1.75rem 1.25rem;
+  background: var(--azul-900);
+  color: #fff;
+}
+
+.app-menu nav {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 3rem;
+}
+
+.app-menu-titulo {
+  margin-bottom: 0.4rem;
+  color: var(--azul-100);
+}
+
+.app-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--azul-100);
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.app-menu-item:hover {
+  color: #fff;
+}
+
+.app-menu-item.active {
+  background: var(--azul-800);
+  color: #fff;
+  font-weight: 500;
+}
+
+.app-sair {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(159 192 227 / 0.25);
+  border-radius: 0;
+}
+
+.app-conteudo {
+  min-width: 0;
+}
+
+.app-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 68px;
+  padding: 0 2rem;
+  border-bottom: 1px solid var(--borda);
+  background: var(--superficie);
+  font-size: 0.9rem;
+  color: var(--azul-800);
+}
+
+.app-topo strong {
+  font-weight: 600;
+  color: var(--texto);
+}

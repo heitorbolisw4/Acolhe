@@ -1,0 +1,78 @@
+.pacientes-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.pacientes-busca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(350px, 100%);
+  height: 42px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  color: var(--azul-800);
+}
+
+.pacientes-busca:focus-within {
+  outline: 2px solid var(--azul-400);
+  outline-offset: 1px;
+}
+
+.pacientes-busca input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--texto);
+  background: none;
+}
+
+.pacientes-contagem {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--azul-800);
+}
+
+.pacientes-tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pacientes-tabela th {
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--borda);
+  border-bottom: 1px solid var(--borda);
+  background: var(--azul-50);
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--azul-800);
+}
+
+.pacientes-tabela th:last-child,
+.pacientes-tabela td:last-child {
+  width: 36%;
+}
+
+.pacientes-tabela td {
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.92rem;
+}
+
+.pacientes-tabela td:first-child {
+  font-weight: 600;
+}
+
+.pacientes-tabela tr:last-child td {
+  border-bottom: 0;
+}

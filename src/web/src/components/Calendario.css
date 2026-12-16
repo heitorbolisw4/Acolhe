@@ -1,0 +1,129 @@
+.calendario {
+  display: grid;
+}
+
+.calendario-fuso,
+.calendario-dia {
+  display: grid;
+  place-content: center;
+  gap: 0.15rem;
+  height: 64px;
+  border-bottom: 1px solid var(--borda);
+  background: var(--azul-50);
+}
+
+.calendario-fuso {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--azul-800);
+}
+
+.calendario-dia {
+  justify-items: center;
+}
+
+.calendario-dia span {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--azul-800);
+}
+
+.calendario-dia strong {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.calendario-dia.hoje strong {
+  background: var(--azul-800);
+  color: #fff;
+}
+
+.calendario-horas {
+  position: relative;
+  border-right: 1px solid var(--borda);
+}
+
+.calendario-horas span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding-top: 0.6rem;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--azul-800);
+}
+
+.calendario-coluna {
+  position: relative;
+  border-right: 1px solid var(--borda);
+  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--borda) 0);
+}
+
+.calendario-coluna:last-child {
+  border-right: 0;
+}
+
+.calendario-coluna.hoje {
+  background-color: var(--azul-50);
+}
+
+.calendario-consulta {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: 0.3rem 0.5rem;
+  line-height: 1.25;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calendario-consulta span {
+  font-size: 0.68rem;
+}
+
+.calendario-consulta strong {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.calendario-consulta:hover {
+  filter: brightness(0.96);
+}
+
+.status-confirmada {
+  background: var(--azul-400);
+  color: var(--azul-900);
+}
+
+.status-pendente {
+  background: var(--azul-300);
+  color: var(--azul-900);
+}
+
+.status-cancelada {
+  background: #e8eaee;
+  color: #5b6474;
+  text-decoration: line-through;
+}
+
+.status-realizada {
+  background: var(--azul-800);
+  color: #fff;
+}

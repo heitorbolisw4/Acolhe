@@ -1,0 +1,198 @@
+.agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 276px;
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.agenda-calendario {
+  overflow: hidden;
+}
+
+.agenda-barra {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.agenda-barra h2 {
+  flex: 1;
+  margin: 0 0 0 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.agenda-visao {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+}
+
+.agenda-visao button {
+  height: 32px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--azul-800);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.agenda-visao button.ativo {
+  background: var(--azul-800);
+  color: #fff;
+}
+
+.agenda-erro {
+  margin: 1rem;
+}
+
+.agenda-legenda {
+  display: flex;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--borda);
+  list-style: none;
+  font-size: 0.75rem;
+}
+
+.agenda-legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.agenda-legenda span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+/* Lembretes de amanhã */
+.lembretes {
+  padding: 1.1rem 1.1rem 0.4rem;
+}
+
+.lembretes h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--azul-800);
+}
+
+.lembretes-dia {
+  margin: 0.6rem 0 0;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.8rem;
+  color: var(--azul-800);
+}
+
+.lembretes-vazio {
+  margin: 0;
+  padding: 1rem 0 1.2rem;
+  font-size: 0.85rem;
+}
+
+.lembrete {
+  padding: 0.9rem 0 1rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.lembrete:last-child {
+  border-bottom: 0;
+}
+
+.lembrete strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.lembrete p {
+  margin: 0.4rem 0 0.7rem;
+  font-size: 0.8rem;
+  color: var(--azul-800);
+}
+
+.lembrete .botao {
+  width: 100%;
+}
+
+/* Detalhes da consulta */
+.detalhes-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.detalhes-resumo {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--azul-50);
+}
+
+.detalhes-resumo h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--azul-800);
+}
+
+.detalhes-resumo p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.88rem;
+}
+
+.detalhes-resumo p svg {
+  color: var(--azul-800);
+}
+
+.detalhes-resumo p svg:nth-of-type(2) {
+  margin-left: 0.6rem;
+}
+
+.detalhes-obs {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.detalhes-obs .sobretitulo {
+  color: var(--azul-800);
+}
+
+.detalhes-obs p:last-child {
+  margin: 0.4rem 0 0;
+  font-size: 0.92rem;
+}
+
+.detalhes-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+@media (max-width: 1100px) {
+  .agenda {
+    grid-template-columns: 1fr;
+  }
+}
+
+.detalhes-remarcar {
+  padding-top: 1.1rem;
+}
