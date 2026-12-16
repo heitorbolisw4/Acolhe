@@ -1,0 +1,35 @@
+/* Paleta Acolhe, do mais escuro ao mais claro. */
+:root {
+  --azul-900: #223a5e;
+  --azul-800: #355982;
+  --azul-600: #4d79a8;
+  --azul-400: #6e9ecc;
+  --azul-300: #9fc0e3;
+  --azul-100: #d0e1f2;
+  --azul-50: #f3f8fd;
+
+  --texto: var(--azul-900);
+  --fundo: var(--azul-50);
+  --superficie: #fff;
+  --borda: var(--azul-100);
+
+  font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
