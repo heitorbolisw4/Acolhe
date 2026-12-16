@@ -1,9 +1,14 @@
+import { Navigate, Route, Routes } from 'react-router'
+import Agenda from './pages/Agenda.tsx'
+import Login from './pages/Login.tsx'
+
 function App() {
   return (
-    <main style={{ padding: '3rem' }}>
-      <h1 style={{ margin: 0, color: 'var(--azul-800)' }}>acolhe</h1>
-      <p>Front-end pronto. As telas entram fatia por fatia (F01 em diante).</p>
-    </main>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/agenda" element={<Agenda />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
   )
 }
 
