@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5192'
+import { API_URL, apiFetch } from './http.ts'
 
 export interface TokenDeAcesso {
   tokenType: string
@@ -87,4 +87,112 @@ export async function registrar(dados: DadosCadastro): Promise<void> {
   else if (/nome/i.test(detalhe)) porCampo.nome = detalhe
 
   throw new CadastroInvalidoError(porCampo)
+}
+
+// ---------- Pacientes ----------
+
+export interface PacienteResumo {
+  id: number
+  nome: string
+  telefone: string
+}
+
+// RF05: GET /psicologo/pacientes?nome=  (busca por parte do nome)
+export function listarPacientes(nome?: string): Promise<PacienteResumo[]> {
+  const busca = nome?.trim() ? `?nome=${encodeURIComponent(nome.trim())}` : ''
+  return apiFetch(`/psicologo/pacientes${busca}`)
+}
+
+export interface NovoPaciente {
+  nome: string
+  telefone: string
+  obs: string
+}
+
+// RF04: POST /paciente/criar  (nome, telefone com DDD e observações)
+export function criarPaciente(paciente: NovoPaciente): Promise<number> {
+  return apiFetch('/paciente/criar', {
+    method: 'POST',
+    body: JSON.stringify({ ...paciente, obs: paciente.obs.trim() || null }),
+  })
+}
+
+// ---------- Consultas ----------
+
+// Mesma ordem do enum StatusConsulta da API.
+export const STATUS = ['Pendente', 'Confirmada', 'Cancelada', 'Realizada'] as const
+export type Status = (typeof STATUS)[number]
+
+export interface Consulta {
+  id: number
+  inicio: Date
+  fim: Date
+  status: Status
+  obs: string | null
+  pacienteId: number
+  pacienteNome: string | null
+}
+
+interface ConsultaApi {
+  id: number
+  inicio: string
+  fim: string
+  status: number
+  obs: string | null
+  pacienteId: number
+  pacienteNome: string | null
+}
+
+// RF10: GET /psicologo/consultas?de=&ate=  (consultas que começam no intervalo)
+export async function listarConsultas(de: Date, ate: Date): Promise<Consulta[]> {
+  const busca = `?de=${encodeURIComponent(de.toISOString())}&ate=${encodeURIComponent(ate.toISOString())}`
+  const consultas = await apiFetch<ConsultaApi[]>(`/psicologo/consultas${busca}`)
+  return consultas.map((c) => ({
+    ...c,
+    inicio: new Date(c.inicio),
+    fim: new Date(c.fim),
+    status: STATUS[c.status] ?? 'Pendente',
+  }))
+}
+
+// Durações oferecidas nos formulários de consulta, em minutos.
+export const DURACOES = [30, 45, 50, 60, 90]
+
+export interface NovaConsulta {
+  inicio: Date
+  duracaoMin: number
+  obs: string
+  pacienteId: number
+}
+
+function comoTimeSpan(minutos: number): string {
+  const h = String(Math.floor(minutos / 60)).padStart(2, '0')
+  const m = String(minutos % 60).padStart(2, '0')
+  return `${h}:${m}:00`
+}
+
+// RF08/RF09: POST /consultas/criar. Horário em conflito volta 409.
+export function criarConsulta(consulta: NovaConsulta): Promise<number> {
+  return apiFetch('/consultas/criar', {
+    method: 'POST',
+    body: JSON.stringify({
+      inicio: consulta.inicio.toISOString(),
+      duracao: comoTimeSpan(consulta.duracaoMin),
+      obs: consulta.obs.trim() || null,
+      pacienteId: consulta.pacienteId,
+    }),
+  })
+}
+
+// RF11: POST /consultas/cancelar/{id}
+export function cancelarConsulta(id: number): Promise<void> {
+  return apiFetch(`/consultas/cancelar/${id}`, { method: 'POST' })
+}
+
+// RF12: POST /consultas/remarcar/{id}  (nova data/hora e duração)
+export function remarcarConsulta(id: number, inicio: Date, duracaoMin: number): Promise<void> {
+  return apiFetch(`/consultas/remarcar/${id}`, {
+    method: 'POST',
+    body: JSON.stringify({ inicio: inicio.toISOString(), duracao: comoTimeSpan(duracaoMin), obs: null }),
+  })
 }

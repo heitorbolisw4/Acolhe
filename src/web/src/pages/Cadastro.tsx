@@ -1,6 +1,7 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CadastroInvalidoError, registrar, type CampoCadastro, type DadosCadastro } from '../api.ts'
+import Campo from '../components/Campo.tsx'
 import CampoSenha from '../components/CampoSenha.tsx'
 import { IconeAlerta } from '../components/Icones.tsx'
 import LayoutAcesso from '../components/LayoutAcesso.tsx'
@@ -9,28 +10,6 @@ import { crpValido } from '../crp.ts'
 type Erros = Partial<Record<CampoCadastro, string>>
 
 const ERRO_CRP = 'Informe um CRP válido. Exemplo: 06/12345.'
-
-function Campo({
-  rotulo,
-  erro,
-  children,
-}: {
-  rotulo: string
-  erro?: string
-  children: ReactNode
-}) {
-  return (
-    <label className={erro ? 'campo campo-invalido' : 'campo'}>
-      <span>{rotulo}</span>
-      {children}
-      {erro && (
-        <span className="campo-erro">
-          <IconeAlerta width={15} height={15} /> {erro}
-        </span>
-      )}
-    </label>
-  )
-}
 
 export default function Cadastro() {
   const navigate = useNavigate()

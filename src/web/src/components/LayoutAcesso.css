@@ -4,17 +4,6 @@
   min-height: 100vh;
 }
 
-.sobretitulo {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
 /* Painel da marca */
 .acesso-marca {
   position: relative;
@@ -93,15 +82,6 @@
   font-size: 0.85rem;
 }
 
-.selo {
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: var(--azul-100);
-  color: var(--azul-900);
-  font-size: 0.68rem;
-  font-weight: 500;
-}
-
 .acesso-rodape {
   font-size: 0.66rem;
   color: var(--azul-100);
@@ -141,89 +121,6 @@
   font-size: 0.9rem;
 }
 
-.campo {
-  display: grid;
-  gap: 0.45rem;
-  margin-bottom: 1.1rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.campo input {
-  width: 100%;
-  height: 44px;
-  padding: 0 0.85rem;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 400;
-  color: var(--texto);
-  background: #fff;
-}
-
-.campo input:focus {
-  outline: 2px solid var(--azul-400);
-  outline-offset: 1px;
-  border-color: var(--azul-400);
-}
-
-.campo-senha {
-  position: relative;
-  display: block;
-}
-
-.campo-senha input {
-  padding-right: 2.75rem;
-}
-
-.campo-senha-botao {
-  position: absolute;
-  top: 50%;
-  right: 0.6rem;
-  display: grid;
-  padding: 0.25rem;
-  border: 0;
-  background: none;
-  color: var(--azul-800);
-  cursor: pointer;
-  transform: translateY(-50%);
-}
-
-.alerta {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 1.25rem 0 0;
-  padding: 0.65rem 0.75rem;
-  border-radius: 8px;
-  background: #fbecee;
-  color: #b3394a;
-  font-size: 0.85rem;
-}
-
-.botao-primario {
-  width: 100%;
-  height: 46px;
-  margin-top: 1.25rem;
-  border: 0;
-  border-radius: 8px;
-  background: var(--azul-800);
-  color: #fff;
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.botao-primario:hover {
-  background: var(--azul-900);
-}
-
-.botao-primario:disabled {
-  opacity: 0.7;
-  cursor: progress;
-}
-
 .acesso-rodape-form {
   margin: 1.25rem 0 0;
   padding-top: 1.25rem;
@@ -249,18 +146,3 @@
   }
 }
 
-/* Erro de um campo específico */
-.campo-invalido input {
-  border-color: #c2475a;
-  background: #fbecee;
-}
-
-.campo-erro {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 400;
-  color: #b3394a;
-}
