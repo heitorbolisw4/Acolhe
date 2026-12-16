@@ -1,0 +1,250 @@
+.login {
+  display: grid;
+  grid-template-columns: minmax(380px, 43%) 1fr;
+  min-height: 100vh;
+}
+
+.sobretitulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Painel da marca */
+.login-marca {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 3rem 3.75rem;
+  background: var(--azul-900);
+  color: #fff;
+}
+
+/* Círculos concêntricos do fundo */
+.login-marca::before {
+  content: '';
+  position: absolute;
+  left: 160px;
+  bottom: -140px;
+  width: 640px;
+  height: 640px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 63px,
+    rgb(159 192 227 / 0.14) 63px 64px
+  );
+  pointer-events: none;
+}
+
+.login-marca > * {
+  position: relative;
+}
+
+.login-chamada {
+  margin-top: auto;
+}
+
+.login-chamada .sobretitulo {
+  color: var(--azul-300);
+}
+
+.login-chamada h1 {
+  margin: 1.25rem 0 1rem;
+  font-size: clamp(2.75rem, 4.4vw, 4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.login-subtitulo {
+  max-width: 24rem;
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--azul-100);
+}
+
+.login-exemplo {
+  max-width: 22rem;
+  margin-top: 10rem;
+  margin-bottom: auto;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--azul-800);
+}
+
+.login-exemplo .sobretitulo {
+  font-size: 0.66rem;
+  color: var(--azul-100);
+}
+
+.login-exemplo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.selo {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--azul-100);
+  color: var(--azul-900);
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+.login-rodape {
+  font-size: 0.66rem;
+  color: var(--azul-100);
+}
+
+/* Formulário */
+.login-area {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+
+.login-cartao {
+  width: 100%;
+  max-width: 474px;
+  padding: 2.25rem 2rem 2.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--superficie);
+  box-shadow: 0 12px 32px -18px rgb(34 58 94 / 0.25);
+}
+
+.login-cartao > .sobretitulo {
+  color: var(--azul-800);
+}
+
+.login-cartao h2 {
+  margin: 0.3rem 0 0.4rem;
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--azul-800);
+}
+
+.login-descricao {
+  margin: 0 0 1.75rem;
+  font-size: 0.9rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.campo input {
+  width: 100%;
+  height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--texto);
+  background: #fff;
+}
+
+.campo input:focus {
+  outline: 2px solid var(--azul-400);
+  outline-offset: 1px;
+  border-color: var(--azul-400);
+}
+
+.campo-senha {
+  position: relative;
+  display: block;
+}
+
+.campo-senha input {
+  padding-right: 2.75rem;
+}
+
+.campo-senha-botao {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  display: grid;
+  padding: 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--azul-800);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.alerta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  background: #fbecee;
+  color: #b3394a;
+  font-size: 0.85rem;
+}
+
+.botao-primario {
+  width: 100%;
+  height: 46px;
+  margin-top: 1.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--azul-800);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.botao-primario:hover {
+  background: var(--azul-900);
+}
+
+.botao-primario:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.login-cadastro {
+  margin: 1.25rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--borda);
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.login-cadastro a {
+  margin-left: 0.25rem;
+  font-weight: 600;
+  color: var(--azul-800);
+  text-decoration: none;
+}
+
+@media (max-width: 860px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .login-marca {
+    display: none;
+  }
+}
