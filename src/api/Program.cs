@@ -6,11 +6,22 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
 
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 var conn = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:Default não configurada");
 
+var origens = "PoliticasFrontend";
+builder.Services.AddCors( o =>
+{
+   o.AddPolicy(name: origens, 
+   policy =>
+   {
+       policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod();
+   });
+});
 
 builder.Services.AddDbContext<AppDbContext>( o => o.UseNpgsql( conn ) );
 builder.Services.AddIdentityApiEndpoints<IdentityUser<int>>().AddEntityFrameworkStores<AppDbContext>();
@@ -46,7 +57,7 @@ var app = builder.Build();
 
 // DomainException → 400 (DomainExceptionHandler); demais exceções → 500 ProblemDetails + log
 app.UseExceptionHandler();
-
+app.UseCors(origens);
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
