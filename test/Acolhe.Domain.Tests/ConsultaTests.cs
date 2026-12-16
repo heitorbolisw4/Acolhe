@@ -100,4 +100,61 @@ public class ConsultaTests
         
         Assert.Throws<DomainException>(() => consulta.Cancelar());
     }
+
+    // Remarcar
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Remarcar_ObsVazia_MantemObsAnterior(string? obsNova)
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), "Primeira sessão", 1, 2, duracao);
+
+        consulta.Remarcar(hora.AddDays(1), duracao, obsNova);
+
+        Assert.Equal("Primeira sessão", consulta.Obs);
+    }
+
+    [Fact]
+    public void Remarcar_ObsPreenchida_SubstituiObsNormalizada()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), "Primeira sessão", 1, 2, duracao);
+
+        consulta.Remarcar(hora.AddDays(1), duracao, "  Remarcada a pedido do paciente  ");
+
+        Assert.Equal("Remarcada a pedido do paciente", consulta.Obs);
+    }
+
+    [Fact]
+    public void Remarcar_HorarioValido_AtualizaInicioEFim()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 1, 2, duracao);
+        var novoInicio = hora.AddDays(2);
+        var novaDuracao = TimeSpan.FromMinutes(50);
+
+        consulta.Remarcar(novoInicio, novaDuracao, null);
+
+        Assert.Equal(novoInicio, consulta.Inicio);
+        Assert.Equal(novoInicio + novaDuracao, consulta.Fim);
+    }
+
+    [Fact]
+    public void Remarcar_InicioNoPassado_LancaException()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 1, 2, duracao);
+
+        Assert.Throws<DomainException>(() => consulta.Remarcar(hora.AddDays(-3), duracao, null));
+    }
+
+    [Fact]
+    public void Remarcar_ObsAcimaDoLimite_LancaExceptionSemAlterarConsulta()
+    {
+        var inicioOriginal = hora.AddHours(3);
+        var consulta = Consulta.Criar(inicioOriginal, "Primeira sessão", 1, 2, duracao);
+        var obsGrande = new string('a', Consulta.ObservacoesMaxLength + 1);
+
+        Assert.Throws<DomainException>(() => consulta.Remarcar(hora.AddDays(1), duracao, obsGrande));
+        Assert.Equal(inicioOriginal, consulta.Inicio);
+        Assert.Equal("Primeira sessão", consulta.Obs);
+    }
 }

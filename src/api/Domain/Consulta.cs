@@ -39,8 +39,19 @@ public class Consulta
 
     }
 
-
-
+    public  void Remarcar(DateTime inicio, TimeSpan duracao, string? obs)
+    {
+        
+        var fimcalculado = ValidData(inicio, duracao);
+        // Obs vazia/só espaços vira null: mantém a observação anterior
+        var obsNormalizada = ValidObservacoes(obs);
+        Inicio = inicio;
+        Fim = fimcalculado;
+        if(obsNormalizada is not null)
+        {
+            Obs = obsNormalizada;
+        }
+    }
     public void Cancelar()
     {
         if(Status != StatusConsulta.Pendente && Status != StatusConsulta.Confirmada)
