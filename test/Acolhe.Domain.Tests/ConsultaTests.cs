@@ -87,7 +87,7 @@ public class ConsultaTests
     {
         var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
         consulta.Confirmar();
-        consulta.Finalizar();
+        consulta.Realizar();
         
         Assert.Throws<DomainException>(() => consulta.Cancelar());
     }
@@ -99,6 +99,97 @@ public class ConsultaTests
         
         
         Assert.Throws<DomainException>(() => consulta.Cancelar());
+    }
+
+    // Confirmar
+    [Fact]
+    public void Criar_ConsultaNova_NascePendente()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
+
+        Assert.Equal(StatusConsulta.Pendente, consulta.Status);
+    }
+
+    [Fact]
+    public void Confirmar_ConsultaPendente_FicaConfirmada()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
+
+        consulta.Confirmar();
+
+        Assert.Equal(StatusConsulta.Confirmada, consulta.Status);
+    }
+
+    [Fact]
+    public void Confirmar_JaConfirmada_LancaException()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
+        consulta.Confirmar();
+
+        Assert.Throws<DomainException>(() => consulta.Confirmar());
+    }
+
+    [Fact]
+    public void Confirmar_ConsultaCancelada_LancaExceptionSemAlterarStatus()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
+        consulta.Cancelar();
+
+        Assert.Throws<DomainException>(() => consulta.Confirmar());
+        Assert.Equal(StatusConsulta.Cancelada, consulta.Status);
+    }
+
+    [Fact]
+    public void Confirmar_ConsultaRealizada_LancaExceptionSemAlterarStatus()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
+        consulta.Confirmar();
+        consulta.Realizar();
+
+        Assert.Throws<DomainException>(() => consulta.Confirmar());
+        Assert.Equal(StatusConsulta.Realizada, consulta.Status);
+    }
+
+    // Realizar
+    [Fact]
+    public void Realizar_ConsultaConfirmada_FicaRealizada()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
+        consulta.Confirmar();
+
+        consulta.Realizar();
+
+        Assert.Equal(StatusConsulta.Realizada, consulta.Status);
+    }
+
+    [Fact]
+    public void Realizar_ConsultaPendente_LancaExceptionSemAlterarStatus()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
+
+        Assert.Throws<DomainException>(() => consulta.Realizar());
+        Assert.Equal(StatusConsulta.Pendente, consulta.Status);
+    }
+
+    [Fact]
+    public void Realizar_ConsultaCancelada_LancaException()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
+        consulta.Confirmar();
+        consulta.Cancelar();
+
+        Assert.Throws<DomainException>(() => consulta.Realizar());
+    }
+
+    // impede gerar um segundo pagamento para a mesma consulta
+    [Fact]
+    public void Realizar_JaRealizada_LancaException()
+    {
+        var consulta = Consulta.Criar(hora.AddHours(3), null, 2, 3, duracao);
+        consulta.Confirmar();
+        consulta.Realizar();
+
+        Assert.Throws<DomainException>(() => consulta.Realizar());
     }
 
     // Remarcar

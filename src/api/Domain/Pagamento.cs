@@ -4,27 +4,46 @@ namespace api.Domain;
 
 public class Pagamento
 {
-    private Pagamento(int consultaId, DateTime pagoEm)
+    private Pagamento(int consultaId, decimal valor)
     {
         ConsultaId = consultaId;
-        PagoEm = pagoEm;
+        Valor = valor;
     }
 
 
     public int Id { get; private set; }
     
     public int ConsultaId { get; private set; }
+    public StatusPagamento Status {get; private set;} = StatusPagamento.EmAberto;
+    public decimal Valor { get; private set; }
     public Consulta? Consulta { get; set; }
-    public DateTime PagoEm { get; private set; }
+    // null enquanto o pagamento estiver em aberto
+    public DateTime? PagoEm { get; private set; }
 
 
-    public static Pagamento Criar(int consultaId, DateTime pagoEm)
+    public static Pagamento Criar(int consultaId, decimal valor)
     {
         ValidConsultaId(consultaId);
-        ValidDataPagamento(pagoEm);
-        return new Pagamento(consultaId, pagoEm);
+        ValidValor(valor);
+        return new Pagamento(consultaId, valor);
     }
+    public void QuitarPagamento(DateTime data)
+    {
+        if( Status == StatusPagamento.Realizado)
+        {
+            
+            throw new DomainException("O pagamento ja foi Realizado");             
+            
+        }
+        var dataUtc = data.ToUniversalTime();
+        if( dataUtc > DateTime.UtcNow)
+        {
+            throw new DomainException("O pagamento não deve ser registrado no futuro");            
+        }
+        PagoEm = dataUtc;
+        Status = StatusPagamento.Realizado;
 
+    }
     private static void ValidConsultaId(int consultaId)
     {
         if(consultaId <= 0)
@@ -32,11 +51,11 @@ public class Pagamento
             throw new DomainException("Deve informar um Id da consulta válido");
         }
     }
-    private static void ValidDataPagamento(DateTime pagoEm)
+    private static void ValidValor(decimal valor)
     {
-        if( pagoEm > DateTime.Now)
+        if( valor <= 0)
         {
-            throw new DomainException("O pagamento não deve ser registrado no futuro");            
+            throw new DomainException("O Valor deve ser positivo maior que zero");
         }
     }
 

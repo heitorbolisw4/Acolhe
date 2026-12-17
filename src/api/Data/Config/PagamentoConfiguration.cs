@@ -13,6 +13,8 @@ public class PagamentoConfiguration : IEntityTypeConfiguration<Pagamento>
     {
         builder.HasOne( c => c.Consulta).WithOne(p => p.Pagamento).HasForeignKey<Pagamento>(p => p.ConsultaId);
 
+        builder.Property( p => p.Valor ).HasPrecision(18,2);
+        builder.Property( p => p.Status ).HasConversion<string>();
 
 
     }

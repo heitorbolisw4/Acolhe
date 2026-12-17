@@ -301,8 +301,16 @@ namespace api.Migrations
                     b.Property<int>("ConsultaId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("PagoEm")
+                    b.Property<DateTime?>("PagoEm")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
 
