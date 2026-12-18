@@ -15,8 +15,8 @@ const ALTURA_MINIMA_ATIVA = 22
 const RESPIRO = 2
 
 const HORAS_MARCADAS = Array.from(
-  { length: (HORA_FINAL - HORA_INICIAL) / 2 },
-  (_, i) => HORA_INICIAL + i * 2,
+  { length: HORA_FINAL - HORA_INICIAL },
+  (_, i) => HORA_INICIAL + i,
 )
 
 // Um retângulo desenhado na coluna do dia, em minutos desde a meia-noite.
@@ -116,7 +116,7 @@ export default function Calendario({ hoje, dias, consultas, aoSelecionar }: Prop
         <div
           key={dia.toISOString()}
           className={mesmoDia(dia, hoje) ? 'calendario-coluna hoje' : 'calendario-coluna'}
-          style={{ height: alturaTotal, backgroundSize: `100% ${PX_POR_HORA * 2}px` }}
+          style={{ height: alturaTotal, backgroundSize: `100% ${PX_POR_HORA}px` }}
         >
           {blocosDoDia(consultas.filter((c) => mesmoDia(c.inicio, dia))).map((bloco) => {
             const { consulta: c } = bloco
