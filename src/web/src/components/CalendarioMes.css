@@ -1,0 +1,100 @@
+.calendario-mes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendario-mes-semana {
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--borda);
+  background: var(--azul-50);
+  color: var(--azul-800);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.calendario-mes-dia {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 112px;
+  padding: 0.35rem 0.4rem 0.5rem;
+  border-right: 1px solid var(--borda);
+  border-bottom: 1px solid var(--borda);
+}
+
+.calendario-mes-dia:nth-child(7n) {
+  border-right: 0;
+}
+
+.calendario-mes-dia.fora {
+  background: var(--azul-50);
+}
+
+.calendario-mes-dia.fora .calendario-mes-numero {
+  color: var(--azul-400);
+}
+
+.calendario-mes-numero {
+  align-self: flex-start;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: var(--azul-900);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendario-mes-numero:hover {
+  background: var(--azul-100);
+}
+
+.calendario-mes-dia.hoje .calendario-mes-numero {
+  background: var(--azul-800);
+  color: #fff;
+}
+
+.calendario-mes-consulta {
+  overflow: hidden;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.calendario-mes-consulta span {
+  font-weight: 400;
+}
+
+.calendario-mes-consulta:hover {
+  filter: brightness(0.96);
+}
+
+.calendario-mes-mais {
+  align-self: flex-start;
+  padding: 0.1rem 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--azul-600);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendario-mes-mais:hover {
+  text-decoration: underline;
+}

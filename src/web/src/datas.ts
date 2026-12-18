@@ -65,3 +65,16 @@ export const valorData = (data: Date) =>
 
 // "11/12/2026"
 export const formatarDataCurta = (data: Date) => data.toLocaleDateString('pt-BR')
+
+export function inicioDoMes(data: Date): Date {
+  return new Date(data.getFullYear(), data.getMonth(), 1)
+}
+
+export function somarMeses(data: Date, meses: number): Date {
+  return new Date(data.getFullYear(), data.getMonth() + meses, 1)
+}
+
+const mesAno = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
+
+// "Dezembro de 2026"
+export const formatarMesAno = (data: Date) => maiuscula(mesAno.format(data))

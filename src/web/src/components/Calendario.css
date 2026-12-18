@@ -129,3 +129,24 @@
   background: var(--azul-800);
   color: #fff;
 }
+
+/* Consulta curta: horário e nome na mesma linha */
+.calendario-consulta.compacta {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0;
+}
+
+.calendario-consulta.compacta span {
+  flex-shrink: 0;
+}
+
+/* Trecho pequeno demais para texto (sobra de uma cancelada) */
+.calendario-consulta.sem-texto {
+  padding: 0;
+}
+
+.calendario-consulta.sem-texto > * {
+  display: none;
+}
