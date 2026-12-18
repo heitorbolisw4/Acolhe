@@ -34,19 +34,19 @@ public class PsicologoConsultasTests(AcolheApiFactory factory)
     }
 
     [Fact]
-    public async Task Listar_RetornaConsultasOrdenadasPorInicio_ComNomeDoPaciente()
+    public async Task Listar_RetornaConsultasDaMaisRecenteParaAMaisAntiga_ComNomeDoPaciente()
     {
         var client = await factory.CriarPsicologoLogadoAsync();
         var pacienteId = await client.CriarPacienteAsync("Ana Souza");
         // criadas fora de ordem de propósito
-        var depois = await client.CriarConsultaAsync(pacienteId, Base.AddDays(2));
         var antes = await client.CriarConsultaAsync(pacienteId, Base);
+        var depois = await client.CriarConsultaAsync(pacienteId, Base.AddDays(2));
 
         var consultas = await client.GetFromJsonAsync<List<ConsultaResponse>>(Url);
 
-        Assert.Equal([antes, depois], consultas!.Select(c => c.Id));
+        Assert.Equal([depois, antes], consultas!.Select(c => c.Id));
         Assert.All(consultas!, c => Assert.Equal("Ana Souza", c.PacienteNome));
-        Assert.Equal(Base.AddHours(1), consultas![0].Fim.ToUniversalTime());
+        Assert.Equal(Base.AddHours(1), consultas![1].Fim.ToUniversalTime());
     }
 
     [Fact]

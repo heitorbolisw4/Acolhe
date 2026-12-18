@@ -63,8 +63,9 @@ public static class PsicologoEndpoints
         if( status is not null )
             query = query.Where( c => c.Status == status);
 
+        // da mais recente para a mais antiga
         var consultas = await query
-            .OrderBy( c => c.Inicio)
+            .OrderByDescending( c => c.Inicio)
             .Select( c => new ConsultaResponse(c.Id, c.Inicio, c.Fim, c.Status, c.Obs, c.PacienteId, c.Paciente!.Nome))
             .ToListAsync();
 
