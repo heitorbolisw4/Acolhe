@@ -61,6 +61,8 @@ export default function Calendario({ hoje, dias, consultas, aoSelecionar }: Prop
         >
           {consultas
             .filter((c) => mesmoDia(c.inicio, dia))
+            // canceladas primeiro: as ativas (novas ou remarcadas) ficam por cima
+            .sort((a, b) => Number(b.status === 'Cancelada') - Number(a.status === 'Cancelada'))
             .map((c) => (
               <button
                 key={c.id}

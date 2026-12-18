@@ -75,6 +75,7 @@
 
 .calendario-consulta {
   position: absolute;
+  z-index: 1;
   left: 4px;
   right: 4px;
   display: flex;
@@ -119,6 +120,7 @@
 
 .status-cancelada {
   background: #e8eaee;
+  z-index: 0;
   color: #5b6474;
   text-decoration: line-through;
 }
