@@ -78,3 +78,12 @@ const mesAno = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric'
 
 // "Dezembro de 2026"
 export const formatarMesAno = (data: Date) => maiuscula(mesAno.format(data))
+
+export function inicioDoAno(data: Date): Date {
+  return new Date(data.getFullYear(), 0, 1)
+}
+
+const nomeMes = new Intl.DateTimeFormat('pt-BR', { month: 'long' })
+
+// "Março"
+export const formatarMes = (data: Date) => maiuscula(nomeMes.format(data))
