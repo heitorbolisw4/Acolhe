@@ -31,22 +31,22 @@ public static class ConsultaEndpoints
         if( currentUser is null )
             return Results.BadRequest("Não deu para processar sua requisição");
 
-        var psicoId = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
-        if(psicoId is null)
+        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
+        if(psicologo is null)
             return Results.BadRequest("Psicologo não Localizado");
 
         // só aceita paciente do proprio psicologo (RF03); mesma resposta para paciente inexistente
         // e de outro psicologo, pra não revelar que o id existe
-        var pacienteEhDoPsicologo = await db.Set<Paciente>().AnyAsync( p => p.Id == request.PacienteId && p.PsicologoId == psicoId.Id);
+        var pacienteEhDoPsicologo = await db.Set<Paciente>().AnyAsync( p => p.Id == request.PacienteId && p.PsicologoId == psicologo.Id);
         if( !pacienteEhDoPsicologo )
             return Results.BadRequest("Paciente não Localizado");
 
 
 
-        var consulta = Consulta.Criar(request.Inicio, request.Obs, psicoId.Id, request.PacienteId, request.Duracao);
+        var consulta = Consulta.Criar(request.Inicio, request.Obs, psicologo.Id, request.PacienteId, request.Duracao);
 
         // conflito de horário é só com a agenda do proprio psicologo
-        var conflita = await db.Set<Consulta>().AnyAsync( c => c.PsicologoId == psicoId.Id && c.Inicio < consulta.Fim && c.Fim > consulta.Inicio);
+        var conflita = await db.Set<Consulta>().AnyAsync( c => c.PsicologoId == psicologo.Id && c.Inicio < consulta.Fim && c.Fim > consulta.Inicio && c.Status != StatusConsulta.Cancelada);
         if(conflita)
             return Results.Conflict("Este horário nao esta disponivel");
         
@@ -72,6 +72,11 @@ public static class ConsultaEndpoints
         {
             return Results.NotFound("Consulta não localizada");
         }
+
+        var conflita = await db.Set<Consulta>().AnyAsync(c => c.Id != consultaId && c.PsicologoId == psicologo.Id && c.Inicio < consulta.Fim && c.Fim > consulta.Inicio && c.Status != StatusConsulta.Cancelada);
+
+        if(conflita)
+            return Results.Conflict("Este horário nao esta disponivel");
         
         consulta.Remarcar(request.Inicio, request.Duracao, request.Obs);
         await db.SaveChangesAsync();
