@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listarConsultas, type Consulta, type Pagamento } from '../api.ts'
 import Calendario from '../components/Calendario.tsx'
+import CalendarioAno from '../components/CalendarioAno.tsx'
 import CalendarioMes from '../components/CalendarioMes.tsx'
 import { IconeMais, IconeSetaDireita, IconeSetaEsquerda } from '../components/Icones.tsx'
 import LembretesAmanha from '../components/LembretesAmanha.tsx'
@@ -12,6 +13,7 @@ import {
   formatarIntervalo,
   formatarMesAno,
   inicioDaSemana,
+  inicioDoAno,
   inicioDoDia,
   inicioDoMes,
   mesmoDia,
@@ -20,11 +22,33 @@ import {
 } from '../datas.ts'
 import './Agenda.css'
 
-type Visao = 'dia' | 'semana' | 'mes'
+type Visao = 'dia' | 'semana' | 'mes' | 'ano'
 
-const NOMES_VISAO: Record<Visao, string> = { dia: 'Dia', semana: 'Semana', mes: 'Mês' }
+const NOMES_VISAO: Record<Visao, string> = { dia: 'Dia', semana: 'Semana', mes: 'Mês', ano: 'Ano' }
 
-// F08/F09: agenda em calendário, por dia, semana ou mês (RF10).
+// Período carregado em cada visão: [início, fim).
+// Mês: semanas inteiras, da segunda antes do dia 1 ao domingo depois do último dia.
+function periodo(visao: Visao, referencia: Date): [Date, Date] {
+  switch (visao) {
+    case 'dia':
+      return [referencia, somarDias(referencia, 1)]
+    case 'semana': {
+      const inicio = inicioDaSemana(referencia)
+      return [inicio, somarDias(inicio, 7)]
+    }
+    case 'mes':
+      return [
+        inicioDaSemana(inicioDoMes(referencia)),
+        inicioDaSemana(somarDias(somarMeses(referencia, 1), 6)),
+      ]
+    case 'ano': {
+      const inicio = inicioDoAno(referencia)
+      return [inicio, somarMeses(inicio, 12)]
+    }
+  }
+}
+
+// F08/F09: agenda em calendário, por dia, semana, mês ou ano (RF10).
 export default function Agenda() {
   const [visao, setVisao] = useState<Visao>('semana')
   // fixado na montagem da tela: o render não pode depender do relógio
@@ -37,19 +61,7 @@ export default function Agenda() {
   const [pagando, setPagando] = useState<{ pagamento: Pagamento; consulta: Consulta } | null>(null)
   const [versao, setVersao] = useState(0)
 
-  // Mês: semanas inteiras, da segunda antes do dia 1 ao domingo depois do último dia.
-  const inicio =
-    visao === 'dia'
-      ? referencia
-      : visao === 'semana'
-        ? inicioDaSemana(referencia)
-        : inicioDaSemana(inicioDoMes(referencia))
-  const fim =
-    visao === 'dia'
-      ? somarDias(inicio, 1)
-      : visao === 'semana'
-        ? somarDias(inicio, 7)
-        : inicioDaSemana(somarDias(somarMeses(referencia, 1), 6))
+  const [inicio, fim] = periodo(visao, referencia)
   const totalDias = Math.round((fim.getTime() - inicio.getTime()) / 86400000)
   const chaveInicio = inicio.getTime()
   const chaveFim = fim.getTime()
@@ -78,15 +90,21 @@ export default function Agenda() {
   )
 
   const titulo =
-    visao === 'mes'
-      ? formatarMesAno(referencia)
-      : visao === 'semana'
-        ? formatarIntervalo(dias[0], dias[dias.length - 1])
-        : formatarDataCompleta(referencia)
+    visao === 'ano'
+      ? String(referencia.getFullYear())
+      : visao === 'mes'
+        ? formatarMesAno(referencia)
+        : visao === 'semana'
+          ? formatarIntervalo(dias[0], dias[dias.length - 1])
+          : formatarDataCompleta(referencia)
 
   function navegar(sentido: 1 | -1) {
     setReferencia((r) =>
-      visao === 'mes' ? somarMeses(r, sentido) : somarDias(r, sentido * (visao === 'semana' ? 7 : 1)),
+      visao === 'ano'
+        ? somarMeses(inicioDoAno(r), sentido * 12)
+        : visao === 'mes'
+          ? somarMeses(r, sentido)
+          : somarDias(r, sentido * (visao === 'semana' ? 7 : 1)),
     )
   }
 
@@ -125,7 +143,7 @@ export default function Agenda() {
               Hoje
             </button>
             <div className="agenda-visao" role="group" aria-label="Visão">
-              {(['dia', 'semana', 'mes'] as const).map((v) => (
+              {(['dia', 'semana', 'mes', 'ano'] as const).map((v) => (
                 <button
                   key={v}
                   type="button"
@@ -141,7 +159,21 @@ export default function Agenda() {
 
           {erro && <p className="alerta agenda-erro">Não foi possível carregar as consultas.</p>}
 
-          {visao === 'mes' ? (
+          {visao === 'ano' ? (
+            <CalendarioAno
+              hoje={hoje}
+              ano={referencia.getFullYear()}
+              consultas={consultas}
+              aoAbrirDia={(dia) => {
+                setReferencia(dia)
+                setVisao('dia')
+              }}
+              aoAbrirMes={(mes) => {
+                setReferencia(mes)
+                setVisao('mes')
+              }}
+            />
+          ) : visao === 'mes' ? (
             <CalendarioMes
               hoje={hoje}
               mes={referencia}
