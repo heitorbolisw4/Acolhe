@@ -23,7 +23,12 @@ export default function LembretesAmanha({ hoje, versao }: { hoje: Date; versao: 
     Promise.all([listarConsultas(dia, new Date(somarDias(dia, 1).getTime() - 1)), listarPacientes()])
       .then(([lista, pacientes]) => {
         if (!ativo) return
-        setConsultas(lista.filter((c) => c.status !== 'Cancelada'))
+        // a API devolve da mais recente para a mais antiga; os lembretes seguem a ordem do dia
+        setConsultas(
+          lista
+            .filter((c) => c.status !== 'Cancelada')
+            .sort((a, b) => a.inicio.getTime() - b.inicio.getTime()),
+        )
         setTelefones(new Map(pacientes.map((p) => [p.id, p.telefone])))
         setErro(false)
       })

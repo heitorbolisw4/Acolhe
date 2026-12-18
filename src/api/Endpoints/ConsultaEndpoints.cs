@@ -134,12 +134,12 @@ public static class ConsultaEndpoints
         if( currentUser is null )
             return Results.BadRequest("Não deu para processar sua requisição");
 
-        var psicoId = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
-        if(psicoId is null)
+        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
+        if(psicologo is null)
             return Results.BadRequest("Psicologo não Localizado");
 
-
-        var consulta = db.Set<Consulta>().FirstOrDefault( c => c.Id == consultaId );
+        // só encontra consultas do psicólogo logado: as de outro psicólogo dão 404
+        var consulta = await db.Set<Consulta>().FirstOrDefaultAsync( c => c.Id == consultaId && c.PsicologoId == psicologo.Id);
         if( consulta is null)
         {
             return Results.NotFound("Consulta não localizada");
