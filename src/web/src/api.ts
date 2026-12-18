@@ -143,9 +143,13 @@ interface ConsultaApi {
   pacienteNome: string | null
 }
 
-// RF10: GET /psicologo/consultas?de=&ate=  (consultas que começam no intervalo)
-export async function listarConsultas(de: Date, ate: Date): Promise<Consulta[]> {
-  const busca = `?de=${encodeURIComponent(de.toISOString())}&ate=${encodeURIComponent(ate.toISOString())}`
+// RF10: GET /psicologo/consultas?de=&ate=  (consultas que começam no intervalo;
+// sem intervalo, todas)
+export async function listarConsultas(de?: Date, ate?: Date): Promise<Consulta[]> {
+  const busca =
+    de && ate
+      ? `?de=${encodeURIComponent(de.toISOString())}&ate=${encodeURIComponent(ate.toISOString())}`
+      : ''
   const consultas = await apiFetch<ConsultaApi[]>(`/psicologo/consultas${busca}`)
   return consultas.map((c) => ({
     ...c,
@@ -194,5 +198,60 @@ export function remarcarConsulta(id: number, inicio: Date, duracaoMin: number): 
   return apiFetch(`/consultas/remarcar/${id}`, {
     method: 'POST',
     body: JSON.stringify({ inicio: inicio.toISOString(), duracao: comoTimeSpan(duracaoMin), obs: null }),
+  })
+}
+
+// RF11: POST /consultas/confirmar/{id}  (só Pendente)
+export function confirmarConsulta(id: number): Promise<void> {
+  return apiFetch(`/consultas/confirmar/${id}`, { method: 'POST' })
+}
+
+// RF11: POST /consultas/realizar/{id}  (RN04: só Confirmada). A API já cria o
+// pagamento em aberto com o valor da consulta.
+export function realizarConsulta(id: number, valor: number): Promise<number> {
+  return apiFetch(`/consultas/realizar/${id}`, {
+    method: 'POST',
+    body: JSON.stringify({ valor }),
+  })
+}
+
+// ---------- Pagamentos ----------
+
+// Mesma ordem do enum StatusPagamento da API.
+const STATUS_PAGAMENTO = ['EmAberto', 'Realizado'] as const
+export type StatusPagamento = (typeof STATUS_PAGAMENTO)[number]
+
+export interface Pagamento {
+  id: number
+  consultaId: number
+  status: StatusPagamento
+  valor: number
+  data: Date | null
+}
+
+interface PagamentoApi {
+  id: number
+  consultaId: number
+  status: number
+  valor: number
+  data: string | null
+}
+
+// RF14: GET /pagamento?status=EmAberto  (sem status, todos)
+export async function listarPagamentos(status?: StatusPagamento): Promise<Pagamento[]> {
+  const busca = status ? `?status=${status}` : ''
+  const pagamentos = await apiFetch<PagamentoApi[]>(`/pagamento${busca}`)
+  return pagamentos.map((p) => ({
+    ...p,
+    status: STATUS_PAGAMENTO[p.status] ?? 'EmAberto',
+    data: p.data ? new Date(p.data) : null,
+  }))
+}
+
+// RF13: POST /pagamento/quitar/{id}  (data do pagamento; RN06: não pode ser no futuro)
+export function quitarPagamento(id: number, data: Date): Promise<void> {
+  return apiFetch(`/pagamento/quitar/${id}`, {
+    method: 'POST',
+    body: JSON.stringify({ data: data.toISOString() }),
   })
 }

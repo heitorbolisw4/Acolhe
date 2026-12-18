@@ -114,3 +114,9 @@ export const IconeMensagem = (p: SVGProps<SVGSVGElement>) => (
     <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
   </svg>
 )
+
+export const IconeCheck = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+)
