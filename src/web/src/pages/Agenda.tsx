@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { listarConsultas, type Consulta } from '../api.ts'
+import { listarConsultas, type Consulta, type Pagamento } from '../api.ts'
 import Calendario from '../components/Calendario.tsx'
 import { IconeMais, IconeSetaDireita, IconeSetaEsquerda } from '../components/Icones.tsx'
 import LembretesAmanha from '../components/LembretesAmanha.tsx'
 import ModalDetalhesConsulta from '../components/ModalDetalhesConsulta.tsx'
 import ModalNovaConsulta from '../components/ModalNovaConsulta.tsx'
+import ModalRegistrarPagamento from '../components/ModalRegistrarPagamento.tsx'
 import {
   formatarDataCompleta,
   formatarIntervalo,
@@ -27,6 +28,7 @@ export default function Agenda() {
   const [erro, setErro] = useState(false)
   const [selecionada, setSelecionada] = useState<Consulta | null>(null)
   const [novaAberta, setNovaAberta] = useState(false)
+  const [pagando, setPagando] = useState<{ pagamento: Pagamento; consulta: Consulta } | null>(null)
   const [versao, setVersao] = useState(0)
 
   const inicio = visao === 'semana' ? inicioDaSemana(referencia) : referencia
@@ -69,6 +71,7 @@ export default function Agenda() {
   function atualizar() {
     setSelecionada(null)
     setNovaAberta(false)
+    setPagando(null)
     setVersao((v) => v + 1)
   }
 
@@ -145,6 +148,21 @@ export default function Agenda() {
           hoje={hoje}
           aoFechar={() => setSelecionada(null)}
           aoAlterar={atualizar}
+          aoRegistrarPagamento={(pagamento) => {
+            setPagando({ pagamento, consulta: selecionada })
+            setSelecionada(null)
+          }}
+        />
+      )}
+
+      {pagando && (
+        <ModalRegistrarPagamento
+          pagamento={pagando.pagamento}
+          pacienteNome={pagando.consulta.pacienteNome ?? ''}
+          dataConsulta={pagando.consulta.inicio}
+          hoje={hoje}
+          aoFechar={() => setPagando(null)}
+          aoSalvar={atualizar}
         />
       )}
     </main>

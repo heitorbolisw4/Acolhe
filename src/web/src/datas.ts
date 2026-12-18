@@ -62,3 +62,6 @@ export function formatarIntervalo(inicio: Date, fim: Date): string {
 // valor de <input type="date"> e <input type="time">
 export const valorData = (data: Date) =>
   `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`
+
+// "11/12/2026"
+export const formatarDataCurta = (data: Date) => data.toLocaleDateString('pt-BR')

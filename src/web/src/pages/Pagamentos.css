@@ -1,0 +1,50 @@
+.pagamentos-resumo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.pagamentos-indicador {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1.25rem 1.2rem;
+}
+
+.pagamentos-indicador .sobretitulo {
+  justify-content: space-between;
+  color: var(--azul-800);
+}
+
+.pagamentos-indicador strong {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--azul-800);
+}
+
+.pagamentos-indicador span {
+  font-size: 0.8rem;
+  color: var(--azul-800);
+}
+
+.pagamentos-titulo {
+  padding: 1.25rem 1.25rem 1rem;
+}
+
+.pagamentos-titulo h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--azul-800);
+}
+
+.pagamentos-titulo p {
+  margin: 0.3rem 0 0;
+  font-size: 0.88rem;
+}
+
+.selo-nao-pago {
+  background: var(--azul-100);
+  color: var(--azul-900);
+}

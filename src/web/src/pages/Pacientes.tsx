@@ -64,7 +64,7 @@ export default function Pacientes() {
           {pacientes && <span className="pacientes-contagem">{contagem}</span>}
         </div>
 
-        <table className="pacientes-tabela">
+        <table className="tabela pacientes-tabela">
           <thead>
             <tr>
               <th>Nome</th>
