@@ -1,15 +1,74 @@
 import type { Consulta } from '../api.ts'
-import { formatarDiaSemanaCurto, formatarHora, mesmoDia } from '../datas.ts'
+import { formatarDiaSemanaCurto, formatarHora, mesmoDia, minutosEntre } from '../datas.ts'
 import './Calendario.css'
 
 export const HORA_INICIAL = 8
 export const HORA_FINAL = 22
 const PX_POR_HORA = 60
 
+// Abaixo dessas alturas o card fica em uma linha, ou sem texto.
+const ALTURA_DUAS_LINHAS = 44
+const ALTURA_COM_TEXTO = 16
+// Altura mínima de uma consulta ativa, para continuar clicável.
+const ALTURA_MINIMA_ATIVA = 22
+// Espaço entre cards vizinhos.
+const RESPIRO = 2
+
 const HORAS_MARCADAS = Array.from(
   { length: (HORA_FINAL - HORA_INICIAL) / 2 },
   (_, i) => HORA_INICIAL + i * 2,
 )
+
+// Um retângulo desenhado na coluna do dia, em minutos desde a meia-noite.
+interface Bloco {
+  consulta: Consulta
+  inicio: number
+  fim: number
+  chave: string
+}
+
+const minutosDoDia = (data: Date) => data.getHours() * 60 + data.getMinutes()
+
+function intervalo(c: Consulta): [number, number] {
+  const inicio = minutosDoDia(c.inicio)
+  return [inicio, inicio + minutosEntre(c.inicio, c.fim)]
+}
+
+// Tira de [inicio, fim) os trechos ocupados (ordenados) e devolve o que sobra.
+function subtrair(inicio: number, fim: number, ocupados: [number, number][]): [number, number][] {
+  const sobra: [number, number][] = []
+  let cursor = inicio
+  for (const [ocupadoInicio, ocupadoFim] of ocupados) {
+    if (ocupadoFim <= cursor || ocupadoInicio >= fim) continue
+    if (ocupadoInicio > cursor) sobra.push([cursor, ocupadoInicio])
+    cursor = Math.max(cursor, ocupadoFim)
+  }
+  if (cursor < fim) sobra.push([cursor, fim])
+  return sobra
+}
+
+// As consultas ativas aparecem inteiras. A cancelada só aparece nos trechos
+// que nenhuma ativa ocupa, para o cinza não ficar por baixo de um horário novo.
+function blocosDoDia(consultas: Consulta[]): Bloco[] {
+  const ativas = consultas.filter((c) => c.status !== 'Cancelada')
+  const ocupados = ativas.map(intervalo).sort((a, b) => a[0] - b[0])
+
+  const canceladas = consultas
+    .filter((c) => c.status === 'Cancelada')
+    .flatMap((c) =>
+      subtrair(...intervalo(c), ocupados).map(
+        ([inicio, fim], n): Bloco => ({ consulta: c, inicio, fim, chave: `${c.id}-${n}` }),
+      ),
+    )
+
+  const blocosAtivos = ativas.map((c): Bloco => {
+    const [inicio, fim] = intervalo(c)
+    return { consulta: c, inicio, fim, chave: String(c.id) }
+  })
+
+  // canceladas primeiro: as ativas ficam por cima
+  return [...canceladas, ...blocosAtivos]
+}
 
 interface Props {
   hoje: Date
@@ -22,14 +81,14 @@ interface Props {
 export default function Calendario({ hoje, dias, consultas, aoSelecionar }: Props) {
   const alturaTotal = (HORA_FINAL - HORA_INICIAL) * PX_POR_HORA
 
-  function posicao(consulta: Consulta) {
-    const minutosDoDia = consulta.inicio.getHours() * 60 + consulta.inicio.getMinutes()
-    const duracao = (consulta.fim.getTime() - consulta.inicio.getTime()) / 60000
-    const topo = ((minutosDoDia - HORA_INICIAL * 60) / 60) * PX_POR_HORA
-    const altura = Math.max((duracao / 60) * PX_POR_HORA, 30)
+  function posicao(bloco: Bloco) {
+    const cancelada = bloco.consulta.status === 'Cancelada'
+    const topo = ((bloco.inicio - HORA_INICIAL * 60) / 60) * PX_POR_HORA
+    const alturaReal = ((bloco.fim - bloco.inicio) / 60) * PX_POR_HORA - RESPIRO * 2
+    const altura = cancelada ? Math.max(alturaReal, 0) : Math.max(alturaReal, ALTURA_MINIMA_ATIVA)
     // consultas fora da grade ficam presas na borda, para não sumirem
-    const topoLimitado = Math.min(Math.max(topo, 0), alturaTotal - altura)
-    return { top: topoLimitado + 3, height: altura - 6 }
+    const topoLimitado = Math.min(Math.max(topo, 0), alturaTotal - altura - RESPIRO * 2)
+    return { top: topoLimitado + RESPIRO, height: altura }
   }
 
   return (
@@ -59,23 +118,32 @@ export default function Calendario({ hoje, dias, consultas, aoSelecionar }: Prop
           className={mesmoDia(dia, hoje) ? 'calendario-coluna hoje' : 'calendario-coluna'}
           style={{ height: alturaTotal, backgroundSize: `100% ${PX_POR_HORA * 2}px` }}
         >
-          {consultas
-            .filter((c) => mesmoDia(c.inicio, dia))
-            // canceladas primeiro: as ativas (novas ou remarcadas) ficam por cima
-            .sort((a, b) => Number(b.status === 'Cancelada') - Number(a.status === 'Cancelada'))
-            .map((c) => (
+          {blocosDoDia(consultas.filter((c) => mesmoDia(c.inicio, dia))).map((bloco) => {
+            const { consulta: c } = bloco
+            const estilo = posicao(bloco)
+            if (estilo.height <= 0) return null
+
+            const formato =
+              estilo.height < ALTURA_COM_TEXTO
+                ? ' sem-texto'
+                : estilo.height < ALTURA_DUAS_LINHAS
+                  ? ' compacta'
+                  : ''
+
+            return (
               <button
-                key={c.id}
+                key={bloco.chave}
                 type="button"
-                className={`calendario-consulta status-${c.status.toLowerCase()}`}
-                style={posicao(c)}
+                className={`calendario-consulta status-${c.status.toLowerCase()}${formato}`}
+                style={estilo}
                 onClick={() => aoSelecionar(c)}
                 title={`${formatarHora(c.inicio)} · ${c.pacienteNome ?? ''} · ${c.status}`}
               >
                 <span>{formatarHora(c.inicio)}</span>
                 <strong>{c.pacienteNome}</strong>
               </button>
-            ))}
+            )
+          })}
         </div>
       ))}
     </div>
