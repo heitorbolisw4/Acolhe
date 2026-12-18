@@ -52,6 +52,14 @@ public class Consulta
             Obs = obsNormalizada;
         }
     }
+    public void Realizar()
+    {
+        if(Status != StatusConsulta.Confirmada)
+        {
+            throw new DomainException("A Consulta não poderá ser Realizada a menos que esteja confirmada");
+        }
+        Status = StatusConsulta.Realizada;
+    }
     public void Cancelar()
     {
         if(Status != StatusConsulta.Pendente && Status != StatusConsulta.Confirmada)
@@ -62,16 +70,12 @@ public class Consulta
 
     public void Confirmar()
     {
+        if(Status != StatusConsulta.Pendente)
+            throw new DomainException("Só é possível confirmar uma consulta pendente");
+
         Status = StatusConsulta.Confirmada;
     }
 
-    public void Finalizar()
-    {
-        if(Status != StatusConsulta.Confirmada)
-            throw new DomainException("A consulta não pode ser Finalizada");
-
-        Status = StatusConsulta.Realizada;
-    }
 
 
     private static DateTime ValidData(DateTime inicio, TimeSpan duracao)

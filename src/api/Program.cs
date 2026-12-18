@@ -80,4 +80,5 @@ app.MapAuthEndpoints();
 app.MapConsultaEndpoints();
 app.MapPacienteEndpoints();
 app.MapPsicologoEndpoints();
+app.MapPagamentoEndpoints();
 app.Run();
