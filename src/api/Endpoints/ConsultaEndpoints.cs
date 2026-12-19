@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using api.Data;
 using api.Domain;
+using api.Service;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,7 +10,6 @@ namespace api.Endpoints;
 public record ConsultaRequest(DateTime Inicio, TimeSpan Duracao, string? Obs, int PacienteId);
 public record RemarcarConsultaRequest(DateTime Inicio, TimeSpan Duracao, string? Obs);
 public record RealizarConsultaRequest(decimal Valor);
-
 public static class ConsultaEndpoints
 {
     public static IEndpointRouteBuilder MapConsultaEndpoints( this IEndpointRouteBuilder app)
@@ -20,6 +20,7 @@ public static class ConsultaEndpoints
         group.MapPost("/remarcar/{consultaId:int}", Remarcar);
         group.MapPost("/confirmar/{consultaId:int}", Confirmar);
         group.MapPost("/realizar/{consultaId:int}", Realizar);
+        group.MapPost("/lembrete/{consultaId:int}", EnviarMensagem);
         return app;
     }
 
@@ -149,6 +150,27 @@ public static class ConsultaEndpoints
         await db.SaveChangesAsync();
         return Results.NoContent();
 
+    }
+
+    private static async Task<IResult> EnviarMensagem(AppDbContext db, ClaimsPrincipal user, int consultaId)
+    {
+        var currentUser = GetCurrentUser(user);
+        if( currentUser is null )
+            return Results.BadRequest("Não deu para processar sua requisição");
+        
+        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
+        if(psicologo is null)
+            return Results.BadRequest("Psicologo não Localizado");
+
+        var consulta = await db.Set<Consulta>().Include(c => c.Paciente).FirstOrDefaultAsync( c => c.Id == consultaId && c.PsicologoId == psicologo.Id);
+        if( consulta is null)
+        {
+            return Results.NotFound("Consulta não localizada");
+        }
+
+        var res = MensagemWhatsApp.Montar(consulta);
+        string url = MensagemWhatsApp.Link(consulta.Paciente!.Telefone, res);
+        return Results.Ok(new { url });
     }
 
 
