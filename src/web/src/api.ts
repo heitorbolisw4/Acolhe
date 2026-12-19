@@ -159,6 +159,45 @@ export async function listarConsultas(de?: Date, ate?: Date): Promise<Consulta[]
   }))
 }
 
+// ---------- Perfil do paciente ----------
+
+// Consulta como aparece no perfil: o paciente já é o do perfil.
+export type ConsultaDoPaciente = Omit<Consulta, 'pacienteId' | 'pacienteNome'>
+
+export interface PerfilPaciente {
+  id: number
+  nome: string
+  telefone: string
+  obs: string | null
+  proximasConsultas: ConsultaDoPaciente[]
+  historico: ConsultaDoPaciente[]
+}
+
+type ConsultaDoPacienteApi = Omit<ConsultaApi, 'pacienteId' | 'pacienteNome'>
+
+const paraConsultaDoPaciente = (c: ConsultaDoPacienteApi): ConsultaDoPaciente => ({
+  ...c,
+  inicio: new Date(c.inicio),
+  fim: new Date(c.fim),
+  status: STATUS[c.status] ?? 'Pendente',
+})
+
+// RF07: GET /paciente/{id}  (dados, próximas consultas e histórico; 404 se o
+// paciente não for do psicólogo logado)
+export async function obterPerfilPaciente(id: number): Promise<PerfilPaciente> {
+  const perfil = await apiFetch<
+    Omit<PerfilPaciente, 'proximasConsultas' | 'historico'> & {
+      proximasConsultas: ConsultaDoPacienteApi[]
+      historico: ConsultaDoPacienteApi[]
+    }
+  >(`/paciente/${id}`)
+  return {
+    ...perfil,
+    proximasConsultas: perfil.proximasConsultas.map(paraConsultaDoPaciente),
+    historico: perfil.historico.map(paraConsultaDoPaciente),
+  }
+}
+
 // Durações oferecidas nos formulários de consulta, em minutos.
 export const DURACOES = [30, 45, 50, 60, 90]
 
