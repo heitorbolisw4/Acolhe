@@ -36,6 +36,18 @@ public partial class Paciente
         return new Paciente(nomeNormalizado, telefoneNormalizado, obsNormalizada, psicologoId);
     }
 
+    // mesmas regras do Criar; o dono (PsicologoId) não muda na edição
+    public void Editar(string nome, string telefone, string? obs)
+    {
+        var nomeNormalizado = ValidNome(nome);
+        var telefoneNormalizado = NormalizeTelefone(telefone);
+        var obsNormalizada = ValidObservacoes(obs);
+
+        Nome = nomeNormalizado;
+        Telefone = telefoneNormalizado;
+        Observacoes = obsNormalizada;
+    }
+
     private static string ValidNome(string nome)
     {
         if(string.IsNullOrWhiteSpace(nome))
