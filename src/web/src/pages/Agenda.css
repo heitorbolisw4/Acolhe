@@ -196,3 +196,9 @@
 .detalhes-form {
   padding-top: 1.1rem;
 }
+
+.lembrete p.lembrete-erro {
+  margin: 0.5rem 0 0;
+  color: #b42318;
+  font-size: 0.8rem;
+}
