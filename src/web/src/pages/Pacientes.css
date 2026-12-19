@@ -44,3 +44,14 @@
 .pacientes-tabela td:last-child {
   width: 36%;
 }
+
+.pacientes-nome {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.pacientes-nome:hover {
+  color: var(--azul-600);
+  text-decoration: underline;
+}

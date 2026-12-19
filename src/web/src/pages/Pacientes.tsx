@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { listarPacientes, type PacienteResumo } from '../api.ts'
 import { IconeBusca, IconeMais } from '../components/Icones.tsx'
 import ModalNovoPaciente from '../components/ModalNovoPaciente.tsx'
@@ -74,7 +75,11 @@ export default function Pacientes() {
           <tbody>
             {pacientes?.map((p) => (
               <tr key={p.id}>
-                <td>{p.nome}</td>
+                <td>
+                  <Link to={`/pacientes/${p.id}`} className="pacientes-nome">
+                    {p.nome}
+                  </Link>
+                </td>
                 <td>{formatarTelefone(p.telefone)}</td>
               </tr>
             ))}
