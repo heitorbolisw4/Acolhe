@@ -159,6 +159,13 @@ export async function listarConsultas(de?: Date, ate?: Date): Promise<Consulta[]
   }))
 }
 
+// RF15: POST /consultas/lembrete/{id}  (a API monta a mensagem e devolve o
+// link do WhatsApp Web com o telefone do paciente)
+export async function obterLinkLembrete(id: number): Promise<string> {
+  const { url } = await apiFetch<{ url: string }>(`/consultas/lembrete/${id}`, { method: 'POST' })
+  return url
+}
+
 // ---------- Perfil do paciente ----------
 
 // Consulta como aparece no perfil: o paciente já é o do perfil.
