@@ -15,6 +15,7 @@ public class PagamentoConfiguration : IEntityTypeConfiguration<Pagamento>
 
         builder.Property( p => p.Valor ).HasPrecision(18,2);
         builder.Property( p => p.Status ).HasConversion<string>();
+        builder.Property( p => p.Forma ).HasConversion<string>();
 
 
     }

@@ -19,6 +19,8 @@ public class Pagamento
     public Consulta? Consulta { get; set; }
     // null enquanto o pagamento estiver em aberto
     public DateTime? PagoEm { get; private set; }
+    // null enquanto o pagamento estiver em aberto
+    public FormaPagamento? Forma { get; private set; }
 
 
     public static Pagamento Criar(int consultaId, decimal valor)
@@ -27,7 +29,7 @@ public class Pagamento
         ValidValor(valor);
         return new Pagamento(consultaId, valor);
     }
-    public void QuitarPagamento(DateTime data)
+    public void QuitarPagamento(DateTime data, FormaPagamento forma)
     {
         if( Status == StatusPagamento.Realizado)
         {
@@ -35,12 +37,17 @@ public class Pagamento
             throw new DomainException("O pagamento ja foi Realizado");             
             
         }
+        if( !Enum.IsDefined(forma))
+        {
+            throw new DomainException("Forma de pagamento inválida");
+        }
         var dataUtc = data.ToUniversalTime();
         if( dataUtc > DateTime.UtcNow)
         {
             throw new DomainException("O pagamento não deve ser registrado no futuro");            
         }
         PagoEm = dataUtc;
+        Forma = forma;
         Status = StatusPagamento.Realizado;
 
     }

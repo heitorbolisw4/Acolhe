@@ -63,7 +63,7 @@ public class PagamentoTests
         var pagamento = Pagamento.Criar(2, 150m);
         var data = DateTime.UtcNow.AddDays(-1);
 
-        pagamento.QuitarPagamento(data);
+        pagamento.QuitarPagamento(data, FormaPagamento.Pix);
 
         Assert.Equal(data, pagamento.PagoEm);
         Assert.Equal(StatusPagamento.Realizado, pagamento.Status);
@@ -74,7 +74,7 @@ public class PagamentoTests
     {
         var pagamento = Pagamento.Criar(2, 150m);
 
-        pagamento.QuitarPagamento(DateTime.UtcNow);
+        pagamento.QuitarPagamento(DateTime.UtcNow, FormaPagamento.Pix);
 
         Assert.Equal(StatusPagamento.Realizado, pagamento.Status);
     }
@@ -84,7 +84,7 @@ public class PagamentoTests
     {
         var pagamento = Pagamento.Criar(2, 150m);
 
-        Assert.Throws<DomainException>(() => pagamento.QuitarPagamento(DateTime.UtcNow.AddDays(1)));
+        Assert.Throws<DomainException>(() => pagamento.QuitarPagamento(DateTime.UtcNow.AddDays(1), FormaPagamento.Pix));
         Assert.Null(pagamento.PagoEm);
         Assert.Equal(StatusPagamento.EmAberto, pagamento.Status);
     }
@@ -94,9 +94,9 @@ public class PagamentoTests
     {
         var pagamento = Pagamento.Criar(2, 150m);
         var primeiraData = DateTime.UtcNow.AddDays(-2);
-        pagamento.QuitarPagamento(primeiraData);
+        pagamento.QuitarPagamento(primeiraData, FormaPagamento.Pix);
 
-        Assert.Throws<DomainException>(() => pagamento.QuitarPagamento(DateTime.UtcNow.AddDays(-1)));
+        Assert.Throws<DomainException>(() => pagamento.QuitarPagamento(DateTime.UtcNow.AddDays(-1), FormaPagamento.Pix));
         Assert.Equal(primeiraData, pagamento.PagoEm);
     }
 
@@ -107,7 +107,7 @@ public class PagamentoTests
         var pagamento = Pagamento.Criar(2, 150m);
         var dataLocal = DateTime.Now.AddHours(-1);
 
-        pagamento.QuitarPagamento(dataLocal);
+        pagamento.QuitarPagamento(dataLocal, FormaPagamento.Pix);
 
         Assert.Equal(DateTimeKind.Utc, pagamento.PagoEm!.Value.Kind);
         Assert.Equal(dataLocal.ToUniversalTime(), pagamento.PagoEm.Value);
@@ -119,8 +119,50 @@ public class PagamentoTests
     {
         var pagamento = Pagamento.Criar(2, 150m);
 
-        pagamento.QuitarPagamento(DateTime.UtcNow.AddMinutes(-1));
+        pagamento.QuitarPagamento(DateTime.UtcNow.AddMinutes(-1), FormaPagamento.Pix);
 
         Assert.Equal(StatusPagamento.Realizado, pagamento.Status);
+    }
+
+    [Theory]
+    [InlineData(FormaPagamento.Pix)]
+    [InlineData(FormaPagamento.Dinheiro)]
+    [InlineData(FormaPagamento.Cartao)]
+    public void QuitarPagamento_GravaAForma(FormaPagamento forma)
+    {
+        var pagamento = Pagamento.Criar(2, 150m);
+
+        pagamento.QuitarPagamento(DateTime.UtcNow.AddDays(-1), forma);
+
+        Assert.Equal(forma, pagamento.Forma);
+    }
+
+    [Fact]
+    public void Criar_FormaComecaNula()
+    {
+        var pagamento = Pagamento.Criar(2, 150m);
+
+        Assert.Null(pagamento.Forma);
+    }
+
+    [Fact]
+    public void QuitarPagamento_FormaInvalida_LancaExceptionSemAlterarPagamento()
+    {
+        var pagamento = Pagamento.Criar(2, 150m);
+
+        Assert.Throws<DomainException>(() => pagamento.QuitarPagamento(DateTime.UtcNow.AddDays(-1), (FormaPagamento)99));
+        Assert.Null(pagamento.Forma);
+        Assert.Null(pagamento.PagoEm);
+        Assert.Equal(StatusPagamento.EmAberto, pagamento.Status);
+    }
+
+    [Fact]
+    public void QuitarPagamento_JaQuitado_NaoTrocaAForma()
+    {
+        var pagamento = Pagamento.Criar(2, 150m);
+        pagamento.QuitarPagamento(DateTime.UtcNow.AddDays(-2), FormaPagamento.Pix);
+
+        Assert.Throws<DomainException>(() => pagamento.QuitarPagamento(DateTime.UtcNow.AddDays(-1), FormaPagamento.Cartao));
+        Assert.Equal(FormaPagamento.Pix, pagamento.Forma);
     }
 }

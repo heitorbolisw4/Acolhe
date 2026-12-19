@@ -1,5 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { quitarPagamento, type Pagamento } from '../api.ts'
+import {
+  FORMAS_PAGAMENTO,
+  ROTULO_FORMA_PAGAMENTO,
+  quitarPagamento,
+  type FormaPagamento,
+  type Pagamento,
+} from '../api.ts'
 import { formatarDataCurta, valorData } from '../datas.ts'
 import { formatarReais } from '../dinheiro.ts'
 import { ApiError } from '../http.ts'
@@ -25,6 +31,7 @@ export default function ModalRegistrarPagamento({
   aoSalvar: () => void
 }) {
   const [data, setData] = useState(valorData(hoje))
+  const [forma, setForma] = useState<FormaPagamento>('Pix')
   const [erroData, setErroData] = useState<string | undefined>()
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -41,7 +48,7 @@ export default function ModalRegistrarPagamento({
 
     setEnviando(true)
     try {
-      await quitarPagamento(pagamento.id, new Date(`${data}T00:00`))
+      await quitarPagamento(pagamento.id, new Date(`${data}T00:00`), forma)
       aoSalvar()
     } catch (err) {
       setErro(
@@ -80,6 +87,16 @@ export default function ModalRegistrarPagamento({
             />
           </Campo>
         </div>
+
+        <Campo rotulo="Forma de pagamento">
+          <select value={forma} onChange={(e) => setForma(e.target.value as FormaPagamento)}>
+            {FORMAS_PAGAMENTO.map((f) => (
+              <option key={f} value={f}>
+                {ROTULO_FORMA_PAGAMENTO[f]}
+              </option>
+            ))}
+          </select>
+        </Campo>
 
         {erro && (
           <p className="alerta" role="alert">

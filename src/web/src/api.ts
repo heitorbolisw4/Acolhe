@@ -260,12 +260,23 @@ export function realizarConsulta(id: number, valor: number): Promise<number> {
 const STATUS_PAGAMENTO = ['EmAberto', 'Realizado'] as const
 export type StatusPagamento = (typeof STATUS_PAGAMENTO)[number]
 
+// Mesma ordem do enum FormaPagamento da API (RF13).
+export const FORMAS_PAGAMENTO = ['Pix', 'Dinheiro', 'Cartao'] as const
+export type FormaPagamento = (typeof FORMAS_PAGAMENTO)[number]
+
+export const ROTULO_FORMA_PAGAMENTO: Record<FormaPagamento, string> = {
+  Pix: 'Pix',
+  Dinheiro: 'Dinheiro',
+  Cartao: 'Cartão',
+}
+
 export interface Pagamento {
   id: number
   consultaId: number
   status: StatusPagamento
   valor: number
   data: Date | null
+  forma: FormaPagamento | null
 }
 
 interface PagamentoApi {
@@ -274,6 +285,7 @@ interface PagamentoApi {
   status: number
   valor: number
   data: string | null
+  forma: number | null
 }
 
 // RF14: GET /pagamento?status=EmAberto  (sem status, todos)
@@ -284,13 +296,14 @@ export async function listarPagamentos(status?: StatusPagamento): Promise<Pagame
     ...p,
     status: STATUS_PAGAMENTO[p.status] ?? 'EmAberto',
     data: p.data ? new Date(p.data) : null,
+    forma: p.forma === null ? null : (FORMAS_PAGAMENTO[p.forma] ?? null),
   }))
 }
 
-// RF13: POST /pagamento/quitar/{id}  (data do pagamento; RN06: não pode ser no futuro)
-export function quitarPagamento(id: number, data: Date): Promise<void> {
+// RF13: POST /pagamento/quitar/{id}  (data e forma do pagamento; RN06: data não pode ser no futuro)
+export function quitarPagamento(id: number, data: Date, forma: FormaPagamento): Promise<void> {
   return apiFetch(`/pagamento/quitar/${id}`, {
     method: 'POST',
-    body: JSON.stringify({ data: data.toISOString() }),
+    body: JSON.stringify({ data: data.toISOString(), forma: FORMAS_PAGAMENTO.indexOf(forma) }),
   })
 }

@@ -6,9 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace api.Endpoints;
 
-public record PagamentoRequest(DateTime Data);
-// Data é null enquanto o pagamento estiver em aberto
-public record PagamentoResponse(int Id, int ConsultaId, StatusPagamento Status,decimal Valor, DateTime? Data);
+// Forma é anulável só pra devolver 400 quando não vier no corpo (sem isso viraria Pix, o valor 0)
+public record PagamentoRequest(DateTime Data, FormaPagamento? Forma);
+// Data e Forma são null enquanto o pagamento estiver em aberto
+public record PagamentoResponse(int Id, int ConsultaId, StatusPagamento Status,decimal Valor, DateTime? Data, FormaPagamento? Forma);
 
 
 public static class PagamentoEndpoints
@@ -39,8 +40,11 @@ public static class PagamentoEndpoints
 
         if(pagamento is null)
             return Results.NotFound("Pagamento não Localizado");
+
+        if(request.Forma is null)
+            return Results.BadRequest("Forma de pagamento deve ser informada");
         
-        pagamento.QuitarPagamento(request.Data);
+        pagamento.QuitarPagamento(request.Data, request.Forma.Value);
         await db.SaveChangesAsync();
         return Results.Ok();
     }
@@ -65,7 +69,7 @@ public static class PagamentoEndpoints
         // mais recentes primeiro, pela data da consulta
         var pagamentos = await query
             .OrderByDescending( p => p.Consulta!.Inicio)
-            .Select( p => new PagamentoResponse(p.Id, p.ConsultaId, p.Status, p.Valor, p.PagoEm))
+            .Select( p => new PagamentoResponse(p.Id, p.ConsultaId, p.Status, p.Valor, p.PagoEm, p.Forma))
             .ToListAsync();
 
         return Results.Ok(pagamentos);
