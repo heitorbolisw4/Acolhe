@@ -53,13 +53,17 @@ function blocosDoDia(consultas: Consulta[]): Bloco[] {
   const ativas = consultas.filter((c) => c.status !== 'Cancelada')
   const ocupados = ativas.map(intervalo).sort((a, b) => a[0] - b[0])
 
-  const canceladas = consultas
-    .filter((c) => c.status === 'Cancelada')
-    .flatMap((c) =>
-      subtrair(...intervalo(c), ocupados).map(
-        ([inicio, fim], n): Bloco => ({ consulta: c, inicio, fim, chave: `${c.id}-${n}` }),
-      ),
-    )
+  // Entre canceladas no mesmo horário, vale a mais recente: ela ocupa o espaço
+  // e as mais antigas só aparecem no que sobra. Como a API não informa quando
+  // a consulta foi cancelada, a mais recente é a de maior id.
+  const canceladas: Bloco[] = []
+  const tomados = [...ocupados]
+  for (const c of consultas.filter((x) => x.status === 'Cancelada').sort((x, y) => y.id - x.id)) {
+    const trechos = subtrair(...intervalo(c), tomados)
+    trechos.forEach(([inicio, fim], n) => canceladas.push({ consulta: c, inicio, fim, chave: `${c.id}-${n}` }))
+    tomados.push(...trechos)
+    tomados.sort((x, y) => x[0] - y[0])
+  }
 
   const blocosAtivos = ativas.map((c): Bloco => {
     const [inicio, fim] = intervalo(c)
