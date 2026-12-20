@@ -80,12 +80,14 @@ public class Consulta
 
     private static DateTime ValidData(DateTime inicio, TimeSpan duracao)
     {
-        // data não pode ser no passado e inicio não pode ser maior que fim
-        var duracaoZero = new TimeSpan(0, 0, 0);
-        if( inicio <= DateTime.Now || duracao == duracaoZero)
-            throw new DomainException("A consulta deve ter um horario valido");
+        // RN01: compara em UTC. Comparar com DateTime.Now ignora o Kind: um início em UTC
+        // seria comparado com a hora local e erraria pela diferença do fuso (3h em Brasília)
+        if( inicio.ToUniversalTime() <= DateTime.UtcNow )
+            throw new DomainException("A consulta não pode começar no passado");
 
-        
+        // RN02: duração maior que zero (negativa deixaria o Fim antes do Inicio)
+        if( duracao <= TimeSpan.Zero )
+            throw new DomainException("A duração da consulta deve ser maior que zero");
 
         return inicio.Add(duracao);
 
