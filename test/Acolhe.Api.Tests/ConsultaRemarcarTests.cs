@@ -96,6 +96,23 @@ public class ConsultaRemarcarTests(AcolheApiFactory factory)
         Assert.Equal(Base, consulta.Inicio.ToUniversalTime());
     }
 
+    // RF12 respeita o RF09: o conflito é checado contra o horário NOVO, não o atual
+    [Fact]
+    public async Task Remarcar_ParaHorarioDeOutraConsulta_Retorna409EMantemHorario()
+    {
+        var client = await factory.CriarPsicologoLogadoAsync();
+        var pacienteId = await client.CriarPacienteAsync();
+        var consultaId = await client.CriarConsultaAsync(pacienteId, Base);
+        await client.CriarConsultaAsync(pacienteId, Base.AddDays(2));
+
+        // 30 min depois do início da outra: sobrepõe a segunda metade dela
+        var resp = await RemarcarAsync(client, consultaId, Base.AddDays(2).AddMinutes(30));
+
+        Assert.Equal(HttpStatusCode.Conflict, resp.StatusCode);
+        var consulta = await BuscarConsultaAsync(client, consultaId);
+        Assert.Equal(Base, consulta.Inicio.ToUniversalTime());
+    }
+
     [Fact]
     public async Task Remarcar_ConsultaInexistente_Retorna404()
     {
