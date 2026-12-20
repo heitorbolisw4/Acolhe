@@ -74,7 +74,7 @@ public static class ConsultaEndpoints
             return Results.NotFound("Consulta não localizada");
         }
 
-        var conflita = await db.Set<Consulta>().AnyAsync(c => c.Id != consultaId && c.PsicologoId == psicologo.Id && c.Inicio < consulta.Fim && c.Fim > consulta.Inicio && c.Status != StatusConsulta.Cancelada);
+        var conflita = await db.Set<Consulta>().AnyAsync(c => c.Id != consultaId && c.PsicologoId == psicologo.Id && request.Inicio < c.Fim && request.Inicio.Add(request.Duracao) > c.Inicio  && c.Status != StatusConsulta.Cancelada );
 
         if(conflita)
             return Results.Conflict("Este horário nao esta disponivel");
