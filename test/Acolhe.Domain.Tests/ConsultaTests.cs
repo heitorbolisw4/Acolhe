@@ -33,6 +33,41 @@ public class ConsultaTests
 
     }
 
+    // RN02: duração negativa deixaria o Fim antes do Inicio
+    [Fact]
+    public void Criar_DuracaoNegativa_LancaException()
+    {
+        var inicio = hora.AddDays(3);
+        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, null, 1, 2, TimeSpan.FromMinutes(-50)));
+    }
+
+    [Fact]
+    public void Remarcar_DuracaoNegativa_LancaExceptionEMantemHorario()
+    {
+        var consulta = Consulta.Criar(hora, null, 1, 2, duracao);
+
+        Assert.Throws<DomainException>(() => consulta.Remarcar(hora.AddDays(1), TimeSpan.FromMinutes(-50), null));
+        Assert.Equal(hora, consulta.Inicio);
+        Assert.Equal(hora + duracao, consulta.Fim);
+    }
+
+    // RN01 com início em UTC (é como chega da API). Só diferencia o bug antigo
+    // (comparar com DateTime.Now) numa máquina com fuso atrás de UTC, como Brasília
+    [Fact]
+    public void Criar_InicioUtcUmaHoraAtras_LancaException()
+    {
+        var inicio = DateTime.UtcNow.AddHours(-1);
+        Assert.Throws<DomainException>(() => Consulta.Criar(inicio, null, 1, 2, duracao));
+    }
+
+    [Fact]
+    public void Criar_InicioUtcUmaHoraAFrente_NaoLanca()
+    {
+        var inicio = DateTime.UtcNow.AddHours(1);
+        var consulta = Consulta.Criar(inicio, null, 1, 2, duracao);
+        Assert.Equal(inicio, consulta.Inicio);
+    }
+
     // Psicologo
     [Fact]
     public void Criar_PsicologoIdInvalido_LancaException()
