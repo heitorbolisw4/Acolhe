@@ -29,6 +29,7 @@ builder.Services.AddIdentityApiEndpoints<IdentityUser<int>>().AddEntityFramework
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddExceptionHandler<ConflitoDeHorarioHandler>();
 
 builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
