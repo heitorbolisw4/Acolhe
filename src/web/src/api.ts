@@ -117,6 +117,15 @@ export function criarPaciente(paciente: NovoPaciente): Promise<number> {
   })
 }
 
+// RF06: PUT /paciente/editar/{id}  (nome, telefone e observações; 204. 404 se o
+// paciente não for do psicólogo logado)
+export function editarPaciente(id: number, paciente: NovoPaciente): Promise<void> {
+  return apiFetch(`/paciente/editar/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ ...paciente, obs: paciente.obs.trim() || null }),
+  })
+}
+
 // ---------- Consultas ----------
 
 // Mesma ordem do enum StatusConsulta da API.

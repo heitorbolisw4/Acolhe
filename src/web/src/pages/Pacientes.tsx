@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { listarPacientes, type PacienteResumo } from '../api.ts'
 import { IconeBusca, IconeMais } from '../components/Icones.tsx'
-import ModalNovoPaciente from '../components/ModalNovoPaciente.tsx'
+import ModalPaciente from '../components/ModalPaciente.tsx'
 import { formatarTelefone } from '../telefone.ts'
 import './Pacientes.css'
 
@@ -95,7 +95,7 @@ export default function Pacientes() {
       </section>
 
       {novoAberto && (
-        <ModalNovoPaciente
+        <ModalPaciente
           aoFechar={() => setNovoAberto(false)}
           aoSalvar={() => {
             setNovoAberto(false)
