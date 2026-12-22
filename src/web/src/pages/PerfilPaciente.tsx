@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { obterPerfilPaciente, type ConsultaDoPaciente, type PerfilPaciente as Perfil } from '../api.ts'
-import { IconeCalendario, IconeSetaEsquerda } from '../components/Icones.tsx'
+import { IconeCalendario, IconeMensagem, IconeSetaEsquerda } from '../components/Icones.tsx'
+import ModalPaciente from '../components/ModalPaciente.tsx'
 import { formatarDiaLongo, formatarHora, minutosEntre } from '../datas.ts'
 import { ApiError } from '../http.ts'
+import { abrirLembreteWhatsApp } from '../lembrete.ts'
 import { formatarTelefone } from '../telefone.ts'
 import './PerfilPaciente.css'
 
@@ -13,9 +15,10 @@ interface ItemProps {
   consulta: ConsultaDoPaciente
   // próximas mostram o dia da semana; o histórico mostra o ano
   data: (inicio: Date) => string
+  children?: ReactNode
 }
 
-function ItemConsulta({ consulta: c, data }: ItemProps) {
+function ItemConsulta({ consulta: c, data, children }: ItemProps) {
   const detalhes = [formatarHora(c.inicio), `${minutosEntre(c.inicio, c.fim)} min`]
   if (c.obs) detalhes.push(c.obs)
   return (
@@ -23,21 +26,57 @@ function ItemConsulta({ consulta: c, data }: ItemProps) {
       <span className="perfil-consulta-icone">
         <IconeCalendario width={18} height={18} />
       </span>
-      <div>
+      <div className="perfil-consulta-texto">
         <strong>{data(c.inicio)}</strong>
         <span>{detalhes.join(' · ')}</span>
       </div>
       <span className={`selo selo-${c.status.toLowerCase()}`}>{c.status}</span>
+      {children}
     </li>
+  )
+}
+
+// F15: "Lembrar no WhatsApp" (RF15) em cada próxima consulta.
+function BotaoLembrete({ consultaId }: { consultaId: number }) {
+  const [abrindo, setAbrindo] = useState(false)
+  const [falhou, setFalhou] = useState(false)
+
+  async function lembrar() {
+    setAbrindo(true)
+    setFalhou(false)
+    try {
+      await abrirLembreteWhatsApp(consultaId)
+    } catch {
+      setFalhou(true)
+    } finally {
+      setAbrindo(false)
+    }
+  }
+
+  return (
+    <div className="perfil-lembrete">
+      <button type="button" className="botao" onClick={lembrar} disabled={abrindo}>
+        <IconeMensagem width={16} height={16} /> {abrindo ? 'Abrindo…' : 'Lembrar no WhatsApp'}
+      </button>
+      {falhou && (
+        <p className="perfil-lembrete-erro" role="alert">
+          Não foi possível gerar a mensagem.
+        </p>
+      )}
+    </div>
   )
 }
 
 type Estado = { tipo: 'carregando' } | { tipo: 'erro'; mensagem: string } | { tipo: 'pronto'; perfil: Perfil }
 
 // F06: card de perfil do paciente (RF07): dados, próximas consultas e histórico.
+// F07: botão "Editar" (RF06). F15: lembrete por WhatsApp nas próximas consultas.
 export default function PerfilPaciente() {
   const { id } = useParams()
   const [estado, setEstado] = useState<Estado>({ tipo: 'carregando' })
+  const [editando, setEditando] = useState(false)
+  // muda depois de editar, para buscar o perfil de novo sem recarregar a página
+  const [versao, setVersao] = useState(0)
 
   useEffect(() => {
     let ativo = true
@@ -54,7 +93,7 @@ export default function PerfilPaciente() {
     return () => {
       ativo = false
     }
-  }, [id])
+  }, [id, versao])
 
   return (
     <main className="pagina">
@@ -76,7 +115,12 @@ export default function PerfilPaciente() {
 
           <div className="perfil">
             <section className="cartao perfil-cartao">
-              <h2>Dados do paciente</h2>
+              <div className="perfil-cartao-cabecalho">
+                <h2>Dados do paciente</h2>
+                <button type="button" className="botao" onClick={() => setEditando(true)}>
+                  Editar
+                </button>
+              </div>
               <dl className="perfil-dados">
                 <dt className="sobretitulo">Telefone</dt>
                 <dd>{formatarTelefone(estado.perfil.telefone)}</dd>
@@ -93,7 +137,9 @@ export default function PerfilPaciente() {
                 ) : (
                   <ul>
                     {estado.perfil.proximasConsultas.map((c) => (
-                      <ItemConsulta key={c.id} consulta={c} data={formatarDiaLongo} />
+                      <ItemConsulta key={c.id} consulta={c} data={formatarDiaLongo}>
+                        <BotaoLembrete consultaId={c.id} />
+                      </ItemConsulta>
                     ))}
                   </ul>
                 )}
@@ -113,6 +159,17 @@ export default function PerfilPaciente() {
               </section>
             </div>
           </div>
+
+          {editando && (
+            <ModalPaciente
+              paciente={estado.perfil}
+              aoFechar={() => setEditando(false)}
+              aoSalvar={() => {
+                setEditando(false)
+                setVersao((v) => v + 1)
+              }}
+            />
+          )}
         </>
       )}
     </main>

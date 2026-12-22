@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { listarConsultas, obterLinkLembrete, type Consulta } from '../api.ts'
+import { listarConsultas, type Consulta } from '../api.ts'
 import { formatarDiaLongo, formatarHora, minutosEntre, somarDias } from '../datas.ts'
+import { abrirLembreteWhatsApp } from '../lembrete.ts'
 import { IconeMensagem, IconeSino } from './Icones.tsx'
 
 // F16: consultas de amanhã, cada uma com o botão "Lembrar no WhatsApp" (F15).
@@ -32,22 +33,12 @@ export default function LembretesAmanha({ hoje, versao }: { hoje: Date; versao: 
     }
   }, [chaveDia, versao])
 
-  // RF15: a mensagem vem pronta da API. A aba abre já no clique, para o
-  // navegador não bloquear o pop-up, e recebe o link quando a API responde.
   async function lembrar(consulta: Consulta) {
-    const aba = window.open('', '_blank')
     setAbrindo(consulta.id)
     setFalhou(null)
     try {
-      const url = await obterLinkLembrete(consulta.id)
-      if (aba) {
-        aba.opener = null
-        aba.location.href = url
-      } else {
-        window.open(url, '_blank', 'noopener')
-      }
+      await abrirLembreteWhatsApp(consulta.id)
     } catch {
-      aba?.close()
       setFalhou(consulta.id)
     } finally {
       setAbrindo(null)
