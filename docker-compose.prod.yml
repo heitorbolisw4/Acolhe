@@ -1,0 +1,51 @@
+# Produção (VPS). O Caddy roda no host e encaminha /api para 127.0.0.1:8080.
+name: acolhe-prod
+
+x-api-env: &api-env
+  ASPNETCORE_ENVIRONMENT: Production
+  ConnectionStrings__Default: "Host=db;Port=5432;Database=acolhedb;Username=acolhe;Password=${DB_PASSWORD:?defina DB_PASSWORD no .env}"
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    # sem "ports": só os outros serviços enxergam o banco
+    environment:
+      POSTGRES_USER: acolhe
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      POSTGRES_DB: acolhedb
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # -h 127.0.0.1: ignora o servidor temporário da primeira inicialização, que só atende por socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U acolhe -d acolhedb"]
+      interval: 5s
+      retries: 20
+
+  # Aplica as migrations pendentes e termina
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment: *api-env
+    volumes:
+      - chaves:/home/app/.aspnet/DataProtection-Keys   # sem isso, todo deploy desloga todo mundo
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  chaves:
