@@ -47,4 +47,24 @@ public class ConsultaCriarTests(AcolheApiFactory factory)
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
     }
+
+    [Fact]
+    public async Task Criar_VariasRequisicoes_AoMesmoTempo_SoUmaGrava()
+    {
+        var client = await factory.CriarPsicologoLogadoAsync();
+        var pacienteId = await client.CriarPacienteAsync();
+        const int numRequisicoes = 10;
+
+        // dispara todas sem await, para ficarem em andamento ao mesmo tempo, e só então espera
+        var tentativas = Enumerable.Range(0, numRequisicoes)
+            .Select( _ => PostConsultaAsync(client, pacienteId))
+            .ToList();
+
+        var respostas = await Task.WhenAll(tentativas);
+
+        // RF09: só uma grava; as demais recebem 409 (e não 500 nem outro erro)
+        Assert.Single(respostas, r => r.StatusCode == HttpStatusCode.Created);
+        Assert.All(respostas.Where( r => r.StatusCode != HttpStatusCode.Created),
+                   r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
+    }
 }
