@@ -16,8 +16,6 @@ public record ConsultaResponse(
     string? PacienteNome);
 
 
-public record PacienteResponse( int Id, string Nome, string? Obs);
-
 public record PacienteResumoResponse(int Id, string Nome, string Telefone);
 
 public static class PsicologoEndpoints
@@ -28,7 +26,6 @@ public static class PsicologoEndpoints
 
         group.MapGet("/consultas", ListarConsultas);
         group.MapGet("/pacientes", ListarPacientes);
-        group.MapGet("/pacientes/all", ListarTodos);
         return app;
     }
 
@@ -102,32 +99,6 @@ public static class PsicologoEndpoints
         return Results.Ok(pacientes);
     }
 
-    private static async Task<IResult> ListarTodos(AppDbContext db, ClaimsPrincipal user)
-    {
-        var currentUser = GetCurrentUser(user);
-        if( currentUser is null )
-            return Results.BadRequest("Não deu para processar sua requisição");
-
-
-        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
-        if( psicologo is null )
-            return Results.BadRequest("Psicologo não Localizado");
-
-
-        var pacientes =  await db.Set<Paciente>().Where(p => p.PsicologoId == psicologo.Id).Select( p => ToResponse(p)
-        ).ToListAsync();
-
-        return Results.Ok(pacientes);
-
-
-
-
-    }
-    
-    private static PacienteResponse ToResponse(Paciente paciente)
-    {
-        return new PacienteResponse(paciente.Id, paciente.Nome, paciente.Observacoes);
-    }
     // impede que % e _ digitados pelo usuário virem curinga no ILIKE
     private static string EscapeLike(string valor)
         => valor.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");

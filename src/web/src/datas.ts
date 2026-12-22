@@ -30,7 +30,6 @@ const diaMes = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' 
 const diaMesAno = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
 const diaSemanaCurto = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' })
 const diaSemanaLongo = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' })
-const diaNumerico = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
 
 const maiuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1)
 
@@ -48,9 +47,6 @@ export const formatarDiaLongo = (data: Date) =>
 // "Qua., 16 de dezembro de 2026"
 export const formatarDataCompleta = (data: Date) =>
   `${maiuscula(diaSemanaCurto.format(data))}, ${diaMesAno.format(data)}`
-
-// "17/12"
-export const formatarDiaNumerico = (data: Date) => diaNumerico.format(data)
 
 // "14–18 de dezembro de 2026" ou "29 de dezembro – 2 de janeiro de 2027"
 export function formatarIntervalo(inicio: Date, fim: Date): string {
