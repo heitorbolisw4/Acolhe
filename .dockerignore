@@ -3,3 +3,5 @@
 .git
 test
 artefatos
+.env
+src/web
