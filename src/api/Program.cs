@@ -11,12 +11,15 @@ var conn = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:Default não configurada");
 
 var origens = "PoliticasFrontend";
+var origensPermitidas = builder.Configuration.GetSection("Cors:Origins").Get<string[]>()
+    ?? throw new InvalidOperationException("Cors:Origins não configurado");
+
 builder.Services.AddCors( o =>
 {
    o.AddPolicy(name: origens, 
    policy =>
    {
-       policy.WithOrigins("http://localhost:5193").AllowAnyHeader().AllowAnyMethod();
+       policy.WithOrigins(origensPermitidas).AllowAnyHeader().AllowAnyMethod();
    });
 });
 
