@@ -1,0 +1,6 @@
+# HTTP interno. Quem cuida do domínio e do HTTPS é o Caddy da rede edge.
+:80 {
+	root * /srv
+	try_files {path} /index.html
+	file_server
+}
