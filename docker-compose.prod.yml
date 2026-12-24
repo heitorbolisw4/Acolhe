@@ -1,4 +1,5 @@
-# Produção (VPS). O Caddy roda no host e encaminha /api para 127.0.0.1:8080.
+# Produção (VPS). O Caddy roda em outro compose e acha estes containers pela rede edge.
+# Nenhum serviço publica porta no host.
 name: acolhe-prod
 
 x-api-env: &api-env
@@ -32,11 +33,12 @@ services:
       db:
         condition: service_healthy
 
-  api:
+  # O nome do serviço vira nome de DNS em todas as redes dele. Na edge, um "api" genérico
+  # se misturaria com o "api" de outro projeto; por isso o prefixo acolhe-.
+  acolhe-api:
     build: .
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8080:8080"
+    networks: [default, edge]   # default: fala com o banco. edge: o Caddy fala com ela
     environment: *api-env
     volumes:
       - chaves:/home/app/.aspnet/DataProtection-Keys   # sem isso, todo deploy desloga todo mundo
@@ -45,6 +47,15 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  acolhe-web:
+    build: src/web
+    restart: unless-stopped
+    networks: [edge]
+
+networks:
+  edge:
+    external: true   # criada fora daqui (docker network create edge); o compose só entra nela
 
 volumes:
   pgdata:
