@@ -1,6 +1,7 @@
 using api.Data;
 using api.Endpoints;
 using api.Infrastructure;
+using api.Service;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +27,8 @@ builder.Services.AddCors( o =>
 builder.Services.AddDbContext<AppDbContext>( o => o.UseNpgsql( conn ) );
 builder.Services.AddIdentityApiEndpoints<IdentityUser<int>>().AddEntityFrameworkStores<AppDbContext>();
 
+
+builder.Services.AddScoped<ConsultaService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();

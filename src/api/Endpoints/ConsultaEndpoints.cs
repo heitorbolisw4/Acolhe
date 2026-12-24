@@ -57,32 +57,26 @@ public static class ConsultaEndpoints
 
     }
 
-    private static async Task<IResult> Remarcar(AppDbContext db, ClaimsPrincipal user, int consultaId, RemarcarConsultaRequest request)
+    private static async Task<IResult> Remarcar(ConsultaService service, ClaimsPrincipal user, int consultaId, RemarcarConsultaRequest request)
     {
         var currentUser = GetCurrentUser(user);
         if( currentUser is null )
             return Results.BadRequest("Não deu para processar sua requisição");
 
-        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
-        if(psicologo is null)
-            return Results.BadRequest("Psicologo não Localizado");
-
-        // só encontra consultas do psicólogo logado: as de outro psicólogo dão 404
-        var consulta = await db.Set<Consulta>().FirstOrDefaultAsync( c => c.Id == consultaId && c.PsicologoId == psicologo.Id);
-        if( consulta is null)
-        {
-            return Results.NotFound("Consulta não localizada");
-        }
-
-        var conflita = await db.Set<Consulta>().AnyAsync(c => c.Id != consultaId && c.PsicologoId == psicologo.Id && request.Inicio < c.Fim && request.Inicio.Add(request.Duracao) > c.Inicio  && c.Status != StatusConsulta.Cancelada );
-
-        if(conflita)
-            return Results.Conflict("Este horário nao esta disponivel");
-        
-        consulta.Remarcar(request.Inicio, request.Duracao, request.Obs);
-        await db.SaveChangesAsync();
-        return Results.NoContent();
+        var resultado = await service.RemarcarAsync(currentUser.Value, consultaId, request.Inicio, request.Duracao, request.Obs);
+        return ParaHttp(resultado);
     }
+
+    // único lugar que traduz o resultado do serviço para status code
+    private static IResult ParaHttp(ResultadoConsulta resultado) => resultado switch
+    {
+        ResultadoConsulta.Ok => Results.NoContent(),
+        ResultadoConsulta.PsicologoNaoEncontrado => Results.BadRequest("Psicologo não Localizado"),
+        ResultadoConsulta.ConsultaNaoEncontrada => Results.NotFound("Consulta não localizada"),
+        ResultadoConsulta.HorarioOcupado => Results.Conflict("Este horário nao esta disponivel"),
+        _ => throw new ArgumentOutOfRangeException(nameof(resultado), resultado, null)
+    };
+
     private static async Task<IResult> Confirmar(AppDbContext db, ClaimsPrincipal user, int consultaId)
     {
         var currentUser = GetCurrentUser(user);
