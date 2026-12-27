@@ -13,6 +13,8 @@ cd /opt/acolhe
 (umask 077; echo "DB_PASSWORD=$(openssl rand -hex 32)" > .env)
 ```
 
+Coloque também o Client ID do Google no `.env` (`CLIENT_ID=...`). A client secret não é usada.
+
 A senha só vale na criação do banco. Trocar o `.env` depois não troca a senha no Postgres.
 
 ## 2. Subir

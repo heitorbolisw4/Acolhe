@@ -23,6 +23,69 @@ export async function login(email: string, password: string): Promise<TokenDeAce
   return resposta.json()
 }
 
+// O que a API leu do token do Google, para preencher a próxima tela.
+export interface ContaGoogle {
+  credencial: string
+  email: string
+  nome: string
+}
+
+// 404: esta conta Google ainda não tem cadastro (falta o CRP).
+export class GoogleSemContaError extends Error {
+  readonly conta: ContaGoogle
+
+  constructor(conta: ContaGoogle) {
+    super('Google sem conta')
+    this.conta = conta
+  }
+}
+
+// 409: o e-mail já tem conta com senha; a senha confirma que é a mesma pessoa.
+export class GoogleEmailComSenhaError extends Error {
+  readonly conta: ContaGoogle
+
+  constructor(conta: ContaGoogle) {
+    super('E-mail já tem conta com senha')
+    this.conta = conta
+  }
+}
+
+// 401: o token do Google dura 1 hora.
+export class GoogleExpiradoError extends Error {}
+
+function postar(caminho: string, corpo: object): Promise<Response> {
+  return fetch(`${API_URL}${caminho}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  })
+}
+
+// POST /login/google com o ID token que o botão do Google entregou.
+export async function loginGoogle(credencial: string): Promise<TokenDeAcesso> {
+  const resposta = await postar('/login/google', { credencial })
+  if (resposta.ok) return resposta.json()
+
+  if (resposta.status === 404 || resposta.status === 409) {
+    const { email, nome } = await resposta.json().catch(() => ({}))
+    // sem e-mail, o 404 veio de outro lugar (rota inexistente, proxy)
+    if (email) {
+      const conta = { credencial, email, nome: nome ?? '' }
+      throw resposta.status === 404 ? new GoogleSemContaError(conta) : new GoogleEmailComSenhaError(conta)
+    }
+  }
+  throw new Error(`Falha no login com Google (${resposta.status})`)
+}
+
+// POST /login/google/vincular: liga o Google à conta que já existe com o mesmo e-mail.
+export async function vincularGoogle(credencial: string, senha: string): Promise<TokenDeAcesso> {
+  const resposta = await postar('/login/google/vincular', { credencial, senha })
+  if (resposta.status === 401) throw new GoogleExpiradoError()
+  if (resposta.status === 403) throw new CredenciaisInvalidasError()
+  if (!resposta.ok) throw new Error(`Falha ao ligar o Google (${resposta.status})`)
+  return resposta.json()
+}
+
 export interface DadosCadastro {
   nome: string
   crp: string
@@ -69,8 +132,19 @@ export async function registrar(dados: DadosCadastro): Promise<void> {
     }),
   })
 
-  if (resposta.ok) return
-  if (resposta.status !== 400) throw new Error(`Falha no cadastro (${resposta.status})`)
+  if (!resposta.ok) throw await erroDoCadastro(resposta)
+}
+
+// POST /registrar/google: o e-mail vem do token. Já devolve a sessão, sem passar pelo login.
+export async function registrarGoogle(credencial: string, nome: string, crp: string): Promise<TokenDeAcesso> {
+  const resposta = await postar('/registrar/google', { credencial, nome, crp })
+  if (resposta.status === 401) throw new GoogleExpiradoError()
+  if (!resposta.ok) throw await erroDoCadastro(resposta)
+  return resposta.json()
+}
+
+async function erroDoCadastro(resposta: Response): Promise<Error> {
+  if (resposta.status !== 400) return new Error(`Falha no cadastro (${resposta.status})`)
 
   const problema = await resposta.json().catch(() => ({}))
   const porCampo: Partial<Record<CampoCadastro, string>> = {}
@@ -86,7 +160,7 @@ export async function registrar(dados: DadosCadastro): Promise<void> {
   if (/CRP/i.test(detalhe)) porCampo.crp = detalhe
   else if (/nome/i.test(detalhe)) porCampo.nome = detalhe
 
-  throw new CadastroInvalidoError(porCampo)
+  return new CadastroInvalidoError(porCampo)
 }
 
 // ---------- Pacientes ----------

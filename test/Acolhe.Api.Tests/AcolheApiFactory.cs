@@ -1,6 +1,8 @@
 using api.Data;
+using api.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
@@ -18,6 +20,8 @@ public class AcolheApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // UseSetting é aplicado antes do Program.cs ler a connection string
         builder.UseSetting("ConnectionStrings:Default", _postgres.GetConnectionString());
         builder.UseEnvironment("Testing");
+        // só o Google assina um token válido, então aqui ele é falso
+        builder.ConfigureTestServices( s => s.AddSingleton<IGoogleTokenValidator, GoogleFalso>());
     }
 
     public async Task InitializeAsync()

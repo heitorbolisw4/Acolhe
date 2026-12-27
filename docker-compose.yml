@@ -20,6 +20,7 @@ services:
       - "8080:8080"
     environment:
       ConnectionStrings__Default: "Host=db;Port=5432;Database=acolhedb;Username=acolhe;Password=${DB_PASSWORD}"
+      Google__ClientId: ${CLIENT_ID}           # público; a CLIENT_SECRET não é usada
     depends_on:
       db:
         condition: service_healthy            # só sobe a API com o banco pronto

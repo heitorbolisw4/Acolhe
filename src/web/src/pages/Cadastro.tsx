@@ -1,6 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { CadastroInvalidoError, registrar, type CampoCadastro, type DadosCadastro } from '../api.ts'
+import { Link, useLocation, useNavigate } from 'react-router'
+import {
+  CadastroInvalidoError,
+  GoogleExpiradoError,
+  registrar,
+  registrarGoogle,
+  type CampoCadastro,
+  type ContaGoogle,
+  type DadosCadastro,
+} from '../api.ts'
+import { salvarSessao } from '../auth.ts'
 import Campo from '../components/Campo.tsx'
 import CampoSenha from '../components/CampoSenha.tsx'
 import { IconeAlerta } from '../components/Icones.tsx'
@@ -13,7 +22,14 @@ const ERRO_CRP = 'Informe um CRP válido. Exemplo: 06/12345.'
 
 export default function Cadastro() {
   const navigate = useNavigate()
-  const [dados, setDados] = useState<DadosCadastro>({ nome: '', crp: '', email: '', senha: '' })
+  // vem do login quando a conta Google ainda não tem cadastro: falta só o CRP
+  const google = (useLocation().state as { google?: ContaGoogle } | null)?.google
+  const [dados, setDados] = useState<DadosCadastro>({
+    nome: google?.nome ?? '',
+    crp: '',
+    email: google?.email ?? '',
+    senha: '',
+  })
   const [erros, setErros] = useState<Erros>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -34,11 +50,18 @@ export default function Cadastro() {
 
     setEnviando(true)
     try {
-      await registrar(dados)
-      navigate('/login', { replace: true })
+      if (google) {
+        salvarSessao(await registrarGoogle(google.credencial, dados.nome, dados.crp))
+        navigate('/agenda', { replace: true })
+      } else {
+        await registrar(dados)
+        navigate('/login', { replace: true })
+      }
     } catch (err) {
       if (err instanceof CadastroInvalidoError && Object.keys(err.porCampo).length > 0) {
         setErros(err.porCampo)
+      } else if (err instanceof GoogleExpiradoError) {
+        setErroGeral('O login do Google expirou. Volte ao login e entre com o Google de novo.')
       } else {
         setErroGeral('Não foi possível criar a conta agora. Tente de novo.')
       }
@@ -52,7 +75,9 @@ export default function Cadastro() {
       <form className="acesso-cartao" onSubmit={criarConta}>
         <p className="sobretitulo">Primeiro acesso</p>
         <h2>Crie sua conta</h2>
-        <p className="acesso-descricao">Preencha seus dados para começar.</p>
+        <p className="acesso-descricao">
+          {google ? 'Só falta o seu CRP para começar.' : 'Preencha seus dados para começar.'}
+        </p>
 
         <Campo rotulo="Nome completo" erro={erros.nome}>
           <input
@@ -78,21 +103,24 @@ export default function Cadastro() {
             type="email"
             autoComplete="email"
             required
+            readOnly={google !== undefined}
             value={dados.email}
             onChange={(e) => alterar('email', e.target.value)}
             aria-invalid={!!erros.email}
           />
         </Campo>
 
-        <Campo rotulo="Senha" erro={erros.senha}>
-          <CampoSenha
-            autoComplete="new-password"
-            required
-            value={dados.senha}
-            onChange={(e) => alterar('senha', e.target.value)}
-            aria-invalid={!!erros.senha}
-          />
-        </Campo>
+        {!google && (
+          <Campo rotulo="Senha" erro={erros.senha}>
+            <CampoSenha
+              autoComplete="new-password"
+              required
+              value={dados.senha}
+              onChange={(e) => alterar('senha', e.target.value)}
+              aria-invalid={!!erros.senha}
+            />
+          </Campo>
+        )}
 
         {erroGeral && (
           <p className="alerta" role="alert">

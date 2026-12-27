@@ -5,6 +5,7 @@ name: acolhe-prod
 x-api-env: &api-env
   ASPNETCORE_ENVIRONMENT: Production
   ConnectionStrings__Default: "Host=db;Port=5432;Database=acolhedb;Username=acolhe;Password=${DB_PASSWORD:?defina DB_PASSWORD no .env}"
+  Google__ClientId: ${CLIENT_ID:?defina CLIENT_ID no .env}
 
 services:
   db:
@@ -49,7 +50,10 @@ services:
         condition: service_completed_successfully
 
   acolhe-web:
-    build: src/web
+    build:
+      context: src/web
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${CLIENT_ID:?defina CLIENT_ID no .env}
     restart: unless-stopped
     networks: [edge]
 
