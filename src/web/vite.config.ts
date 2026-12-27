@@ -8,5 +8,7 @@ export default defineConfig({
     // Mesma origem liberada no CORS da API (PoliticasFrontEndDev).
     port: 5193,
     strictPort: true,
+    // o botão do Google exige este header quando a página roda em http://localhost
+    headers: { 'Referrer-Policy': 'no-referrer-when-downgrade' },
   },
 })

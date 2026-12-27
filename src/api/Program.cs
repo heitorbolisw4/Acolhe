@@ -29,6 +29,7 @@ builder.Services.AddIdentityApiEndpoints<IdentityUser<int>>().AddEntityFramework
 
 
 builder.Services.AddScoped<ConsultaService>();
+builder.Services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
