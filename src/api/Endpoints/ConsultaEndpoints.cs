@@ -77,73 +77,38 @@ public static class ConsultaEndpoints
         _ => throw new ArgumentOutOfRangeException(nameof(resultado), resultado, null)
     };
 
-    private static async Task<IResult> Confirmar(AppDbContext db, ClaimsPrincipal user, int consultaId)
+    private static async Task<IResult> Confirmar(ConsultaService service, ClaimsPrincipal user, int consultaId)
     {
         var currentUser = GetCurrentUser(user);
         if( currentUser is null )
             return Results.BadRequest("Não deu para processar sua requisição");
 
-        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
-        if(psicologo is null)
-            return Results.BadRequest("Psicologo não Localizado");
-
-        // só encontra consultas do psicólogo logado: as de outro psicólogo dão 404
-        var consulta = await db.Set<Consulta>().FirstOrDefaultAsync( c => c.Id == consultaId && c.PsicologoId == psicologo.Id);
-        if(consulta is null)
-            return Results.NotFound("Consulta não localizada");
-
-        consulta.Confirmar();
-        await db.SaveChangesAsync();
-        return Results.NoContent();
+        var resultado = await service.ConfirmarAsync(currentUser.Value, consultaId);
+        return ParaHttp(resultado);
     }
-
-    private static async Task<IResult> Realizar(AppDbContext db, ClaimsPrincipal user, int consultaId, RealizarConsultaRequest request)
+    
+    private static async Task<IResult> Realizar(ConsultaService service, ClaimsPrincipal user, int consultaId, RealizarConsultaRequest request)
     {
         var currentUser = GetCurrentUser(user);
         if( currentUser is null )
             return Results.BadRequest("Não deu para processar sua requisição");
 
-        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
-        if(psicologo is null)
-            return Results.BadRequest("Psicologo não Localizado");
+        var (resultado, pagamentoId) = await service.RealizarAsync(currentUser.Value, consultaId, request.Valor);
+        if( resultado != ResultadoConsulta.Ok )
+            return ParaHttp(resultado);
 
-        var consulta = await db.Set<Consulta>().FirstOrDefaultAsync( c => c.Id == consultaId && c.PsicologoId == psicologo.Id);
-        if(consulta is null)
-            return Results.NotFound("Consulta não localizada");
-
-        consulta.Realizar();
-
-        var pagamento = Pagamento.Criar(consulta.Id, request.Valor);
-        
-        db.Add(pagamento);
-        await db.SaveChangesAsync();
-        return Results.Created($"/pagamento/{pagamento.Id}", pagamento.Id);
-
-        
+        return Results.Created($"/pagamento/{pagamentoId}", pagamentoId);
     }
 
     // cancelar uma consulta
-    private static async Task<IResult> Cancelar(AppDbContext db, ClaimsPrincipal user, int consultaId)
+    private static async Task<IResult> Cancelar(ConsultaService service, ClaimsPrincipal user, int consultaId)
     {
         var currentUser = GetCurrentUser(user);
         if( currentUser is null )
             return Results.BadRequest("Não deu para processar sua requisição");
 
-        var psicologo = await db.Psicologos.FirstOrDefaultAsync( p => p.UserId == currentUser);
-        if(psicologo is null)
-            return Results.BadRequest("Psicologo não Localizado");
-
-        // só encontra consultas do psicólogo logado: as de outro psicólogo dão 404
-        var consulta = await db.Set<Consulta>().FirstOrDefaultAsync( c => c.Id == consultaId && c.PsicologoId == psicologo.Id);
-        if( consulta is null)
-        {
-            return Results.NotFound("Consulta não localizada");
-        }
-
-        consulta.Cancelar();
-        await db.SaveChangesAsync();
-        return Results.NoContent();
-
+        var resultado = await service.CancelarAsync(currentUser.Value, consultaId);
+        return ParaHttp(resultado);
     }
 
     private static async Task<IResult> EnviarMensagem(AppDbContext db, ClaimsPrincipal user, int consultaId)
